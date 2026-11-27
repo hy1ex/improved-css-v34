@@ -1,13 +1,12 @@
-# Improved srcds v34
+# THIS DOCUMENTATION IS OUTDATED AND COPIED FROM THE PREVIOUS REPO UNTIL THIS REQUIREMENTS AND BUILD METHOD GETS UPDATED AND TESTED THIS WILL REMAIN.
 
-Open-source dedicated server for **Counter-Strike: Source, build v34** — the
-Source SDK Base 2006 / Source Engine 2007 `server_i486.so`, rebuilt and
+# Improved CSS v34
+
+Open-source engine and gamedll for **Counter-Strike: Source, version 34** — the
+Source Engine 2006 / Source Engine 2007 engine + server + client, rebuilt and
 maintained for the current game build: hardened against the exploits that have
 accumulated over the years, fixed for high-tickrate play, and extended with the
 server-side game features players and operators expect from newer builds.
-
-The whole fix set is in the code. There is no "stock behavior" build and no
-runtime toggle: every improvement described below is what this binary does.
 
 ## Contents
 
@@ -25,10 +24,8 @@ runtime toggle: every improvement described below is what this binary does.
 
 ## Requirements
 
-* A **Counter-Strike: Source v34** dedicated server installation. The engine is
-  expected to provide `tier0_i486.so`, `vstdlib_i486.so` and the usual VGUI /
-  filesystem libraries next to the game DLL.
-* **32-bit i386** Linux. `server_i486.so` is an `ELF 32-bit LSB shared object`
+* A **Counter-Strike: Source v34** dedicated server installation.
+* **32-bit i386** Linux. the provided binaries are an `ELF 32-bit LSB shared object`
   and cannot be loaded by a 64-bit engine build (the loader rejects the ELF
   class, and even a matching class would need an ABI-identical engine and
   `tier0`/`tier1`/`vstdlib`).
@@ -38,21 +35,10 @@ runtime toggle: every improvement described below is what this binary does.
 
 ## Installing
 
-1. Build the binary ([Building](#building)) or take `server_i486.so` from a
-   [release](../../releases) — each release ships `server_i486.so`,
-   `SHA256SUMS.txt` and `build-info.txt`.
-2. Verify the checksum and the file type:
-
-   ```bash
-   sha256sum -c SHA256SUMS.txt
-   file server_i486.so
-   # server_i486.so: ELF 32-bit LSB shared object, Intel 80386, ...
-   ```
-
-3. Replace the game DLL in the server's game directory — the file the engine
-   loads as the server module, normally `cstrike/bin/server_i486.so`. Keep a
-   copy of the original so the change can be reverted.
-4. Restart the server. It should reach `Console initialized.` and load a map
+1. Build the binary ([Building](#building)) or download the included binaries from a
+   [release](../../releases) — each release ships compiled libraries.
+2. Replace the stock libraries with ones provided by the repo.
+3. Restart the server. It should reach `Console initialized.` and load a map
    exactly as before; if the DLL does not load, the engine logs the failing
    module and the missing symbol name.
 
@@ -184,8 +170,8 @@ The convars below belong to the netcode and physics work in this tree; the
 
 The build needs a **GCC 3.4.6-or-older** toolchain (the code includes
 pre-C++11 headers such as `<new.h>`) and must produce a **32-bit i386** binary
-to match the game's `tier0_i486.so` / `vstdlib_i486.so`. There are four ways
-to build `src/linux_sdk/server_i486.so`:
+to match the game's stock binaries. There are four ways
+to build codebase:
 
 | Method | Best for |
 |---|---|
