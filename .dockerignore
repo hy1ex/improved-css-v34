@@ -1,0 +1,6 @@
+.git
+.gitignore
+.github
+src/linux_sdk/obj
+src/linux_sdk/server_i486.so
+src/linux_sdk/server_i486.so_map.txt
