@@ -1,0 +1,696 @@
+SERVER_SRC_DIR=./../game/server
+SERVER_OBJ_DIR=obj/$(NAME)_$(ARCH)
+COMMON_SRC_DIR=./../common
+COMMON_OBJ_DIR=obj/$(NAME)_$(ARCH)/common
+GAME_SHARED_SRC_DIR=./../game/shared
+GAME_SHARED_OBJ_DIR=obj/$(NAME)_$(ARCH)/game/shared
+GAME_SHARED_CSTRIKE_SRC_DIR=./../game/shared/cstrike
+GAME_SHARED_CSTRIKE_OBJ_DIR=obj/$(NAME)_$(ARCH)/game/shared/cstrike
+GAME_SHARED_CSTRIKE_BOT_SRC_DIR=./../game/shared/cstrike/bot
+GAME_SHARED_CSTRIKE_BOT_OBJ_DIR=obj/$(NAME)_$(ARCH)/game/shared/cstrike/bot
+GAME_SHARED_HL2_SRC_DIR=./../game/shared/hl2
+GAME_SHARED_HL2_OBJ_DIR=obj/$(NAME)_$(ARCH)/game/shared/hl2
+GAME_SHARED_PORTAL_SRC_DIR=./../game/shared/portal
+GAME_SHARED_PORTAL_OBJ_DIR=obj/$(NAME)_$(ARCH)/game/shared/portal
+PUBLIC_SRC_DIR=./../public
+PUBLIC_OBJ_DIR=obj/$(NAME)_$(ARCH)/public
+PUBLIC_HAPTICS_SRC_DIR=./../public/haptics
+PUBLIC_HAPTICS_OBJ_DIR=obj/$(NAME)_$(ARCH)/public/haptics
+PUBLIC_KEYFRAME_SRC_DIR=./../public/keyframe
+PUBLIC_KEYFRAME_OBJ_DIR=obj/$(NAME)_$(ARCH)/public/keyframe
+PUBLIC_TIER0_SRC_DIR=./../public/tier0
+PUBLIC_TIER0_OBJ_DIR=obj/$(NAME)_$(ARCH)/public/tier0
+PUBLIC_VGUI_CONTROLS_SRC_DIR=./../public/vgui_controls
+PUBLIC_VGUI_CONTROLS_OBJ_DIR=obj/$(NAME)_$(ARCH)/public/vgui_controls
+CSTRIKE_SRC_DIR=./../game/server/cstrike
+CSTRIKE_OBJ_DIR=obj/$(NAME)_$(ARCH)/cstrike
+CSTRIKE_BOT_SRC_DIR=./../game/server/cstrike/bot
+CSTRIKE_BOT_OBJ_DIR=obj/$(NAME)_$(ARCH)/cstrike/bot
+CSTRIKE_BOT_STATES_SRC_DIR=./../game/server/cstrike/bot/states
+CSTRIKE_BOT_STATES_OBJ_DIR=obj/$(NAME)_$(ARCH)/cstrike/bot/states
+CSTRIKE_HOSTAGE_SRC_DIR=./../game/server/cstrike/hostage
+CSTRIKE_HOSTAGE_OBJ_DIR=obj/$(NAME)_$(ARCH)/cstrike/hostage
+HL2_SRC_DIR=./../game/server/hl2
+HL2_OBJ_DIR=obj/$(NAME)_$(ARCH)/hl2
+
+INCLUDES=-I./.. -I./../common -I./../game/server -I./../game/server/cstrike -I./../game/server/cstrike/bot -I./../game/server/cstrike/bot/states -I./../game/server/cstrike/hostage -I./../game/shared -I./../game/shared/cstrike -I./../game/shared/cstrike/bot -I./../public -I./../public/tier0 -I./../public/tier1 -DGAME_DLL -DVECTOR -DBOTS -DCSTRIKE_DLL
+
+DO_CC=$(CPLUS) -w $(INCLUDES) $(CFLAGS) $(DEPFLAGS) -o $@ -c $<
+
+SERVER_OBJS= \
+	$(SERVER_OBJ_DIR)/ai_activity.o \
+	$(SERVER_OBJ_DIR)/ai_baseactor.o \
+	$(SERVER_OBJ_DIR)/ai_basehumanoid.o \
+	$(SERVER_OBJ_DIR)/ai_basenpc.o \
+	$(SERVER_OBJ_DIR)/ai_basenpc_flyer.o \
+	$(SERVER_OBJ_DIR)/ai_basenpc_flyer_new.o \
+	$(SERVER_OBJ_DIR)/ai_basenpc_movement.o \
+	$(SERVER_OBJ_DIR)/ai_basenpc_physicsflyer.o \
+	$(SERVER_OBJ_DIR)/ai_basenpc_schedule.o \
+	$(SERVER_OBJ_DIR)/ai_basenpc_squad.o \
+	$(SERVER_OBJ_DIR)/ai_behavior.o \
+	$(SERVER_OBJ_DIR)/ai_behavior_assault.o \
+	$(SERVER_OBJ_DIR)/ai_behavior_follow.o \
+	$(SERVER_OBJ_DIR)/ai_behavior_lead.o \
+	$(SERVER_OBJ_DIR)/ai_behavior_rappel.o \
+	$(SERVER_OBJ_DIR)/ai_behavior_standoff.o \
+	$(SERVER_OBJ_DIR)/ai_blended_movement.o \
+	$(SERVER_OBJ_DIR)/ai_concommands.o \
+	$(SERVER_OBJ_DIR)/ai_condition.o \
+	$(SERVER_OBJ_DIR)/AI_Criteria.o \
+	$(SERVER_OBJ_DIR)/ai_default.o \
+	$(SERVER_OBJ_DIR)/ai_dynamiclink.o \
+	$(SERVER_OBJ_DIR)/ai_event.o \
+	$(SERVER_OBJ_DIR)/ai_goalentity.o \
+	$(SERVER_OBJ_DIR)/ai_hint.o \
+	$(SERVER_OBJ_DIR)/ai_hull.o \
+	$(SERVER_OBJ_DIR)/ai_initutils.o \
+	$(SERVER_OBJ_DIR)/AI_Interest_Target.o \
+	$(SERVER_OBJ_DIR)/ai_link.o \
+	$(SERVER_OBJ_DIR)/ai_localnavigator.o \
+	$(SERVER_OBJ_DIR)/ai_looktarget.o \
+	$(SERVER_OBJ_DIR)/ai_memory.o \
+	$(SERVER_OBJ_DIR)/ai_motor.o \
+	$(SERVER_OBJ_DIR)/ai_moveprobe.o \
+	$(SERVER_OBJ_DIR)/ai_moveshoot.o \
+	$(SERVER_OBJ_DIR)/ai_movesolver.o \
+	$(SERVER_OBJ_DIR)/ai_namespaces.o \
+	$(SERVER_OBJ_DIR)/ai_navigator.o \
+	$(SERVER_OBJ_DIR)/ai_network.o \
+	$(SERVER_OBJ_DIR)/ai_networkmanager.o \
+	$(SERVER_OBJ_DIR)/ai_node.o \
+	$(SERVER_OBJ_DIR)/ai_pathfinder.o \
+	$(SERVER_OBJ_DIR)/ai_planesolver.o \
+	$(SERVER_OBJ_DIR)/ai_playerally.o \
+	$(SERVER_OBJ_DIR)/AI_ResponseSystem.o \
+	$(SERVER_OBJ_DIR)/ai_route.o \
+	$(SERVER_OBJ_DIR)/ai_saverestore.o \
+	$(SERVER_OBJ_DIR)/ai_schedule.o \
+	$(SERVER_OBJ_DIR)/ai_scriptconditions.o \
+	$(SERVER_OBJ_DIR)/ai_senses.o \
+	$(SERVER_OBJ_DIR)/ai_sentence.o \
+	$(SERVER_OBJ_DIR)/ai_speech.o \
+	$(SERVER_OBJ_DIR)/ai_speechfilter.o \
+	$(SERVER_OBJ_DIR)/ai_squad.o \
+	$(SERVER_OBJ_DIR)/ai_squadslot.o \
+	$(SERVER_OBJ_DIR)/ai_tacticalservices.o \
+	$(SERVER_OBJ_DIR)/ai_task.o \
+	$(SERVER_OBJ_DIR)/ai_trackpather.o \
+	$(SERVER_OBJ_DIR)/ai_utils.o \
+	$(SERVER_OBJ_DIR)/ai_waypoint.o \
+	$(SERVER_OBJ_DIR)/base_transmit_proxy.o \
+	$(SERVER_OBJ_DIR)/baseanimating.o \
+	$(SERVER_OBJ_DIR)/BaseAnimatingOverlay.o \
+	$(SERVER_OBJ_DIR)/basecombatcharacter.o \
+	$(SERVER_OBJ_DIR)/basecombatweapon.o \
+	$(SERVER_OBJ_DIR)/baseentity.o \
+	$(SERVER_OBJ_DIR)/baseflex.o \
+	$(SERVER_OBJ_DIR)/baseviewmodel.o \
+	$(SERVER_OBJ_DIR)/bitstring.o \
+	$(SERVER_OBJ_DIR)/bmodels.o \
+	$(SERVER_OBJ_DIR)/buttons.o \
+	$(SERVER_OBJ_DIR)/cbase.o \
+	$(SERVER_OBJ_DIR)/client.o \
+	$(SERVER_OBJ_DIR)/colorcorrection.o \
+	$(SERVER_OBJ_DIR)/colorcorrectionvolume.o \
+	$(SERVER_OBJ_DIR)/CommentarySystem.o \
+	$(SERVER_OBJ_DIR)/controlentities.o \
+	$(SERVER_OBJ_DIR)/cplane.o \
+	$(SERVER_OBJ_DIR)/CRagdollMagnet.o \
+	$(SERVER_OBJ_DIR)/cterrainmorph.o \
+	$(SERVER_OBJ_DIR)/damagemodifier.o \
+	$(SERVER_OBJ_DIR)/doors.o \
+	$(SERVER_OBJ_DIR)/dynamiclight.o \
+	$(SERVER_OBJ_DIR)/effects.o \
+	$(SERVER_OBJ_DIR)/EffectsServer.o \
+	$(SERVER_OBJ_DIR)/entityblocker.o \
+	$(SERVER_OBJ_DIR)/EntityDissolve.o \
+	$(SERVER_OBJ_DIR)/EntityFlame.o \
+	$(SERVER_OBJ_DIR)/entitylist.o \
+	$(SERVER_OBJ_DIR)/EntityParticleTrail.o \
+	$(SERVER_OBJ_DIR)/env_debughistory.o \
+	$(SERVER_OBJ_DIR)/env_effectsscript.o \
+	$(SERVER_OBJ_DIR)/env_entity_maker.o \
+	$(SERVER_OBJ_DIR)/env_particlescript.o \
+	$(SERVER_OBJ_DIR)/env_player_surface_trigger.o \
+	$(SERVER_OBJ_DIR)/env_projectedtexture.o \
+	$(SERVER_OBJ_DIR)/env_screenoverlay.o \
+	$(SERVER_OBJ_DIR)/env_texturetoggle.o \
+	$(SERVER_OBJ_DIR)/env_tonemap_controller.o \
+	$(SERVER_OBJ_DIR)/env_zoom.o \
+	$(SERVER_OBJ_DIR)/EnvBeam.o \
+	$(SERVER_OBJ_DIR)/EnvFade.o \
+	$(SERVER_OBJ_DIR)/EnvHudHint.o \
+	$(SERVER_OBJ_DIR)/EnvLaser.o \
+	$(SERVER_OBJ_DIR)/EnvMessage.o \
+	$(SERVER_OBJ_DIR)/envmicrophone.o \
+	$(SERVER_OBJ_DIR)/EnvShake.o \
+	$(SERVER_OBJ_DIR)/EnvSpark.o \
+	$(SERVER_OBJ_DIR)/EventLog.o \
+	$(SERVER_OBJ_DIR)/explode.o \
+	$(SERVER_OBJ_DIR)/filters.o \
+	$(SERVER_OBJ_DIR)/fire.o \
+	$(SERVER_OBJ_DIR)/fire_smoke.o \
+	$(SERVER_OBJ_DIR)/fish.o \
+	$(SERVER_OBJ_DIR)/fogcontroller.o \
+	$(SERVER_OBJ_DIR)/fourwheelvehiclephysics.o \
+	$(SERVER_OBJ_DIR)/func_areaportal.o \
+	$(SERVER_OBJ_DIR)/func_areaportalbase.o \
+	$(SERVER_OBJ_DIR)/func_areaportalwindow.o \
+	$(SERVER_OBJ_DIR)/func_break.o \
+	$(SERVER_OBJ_DIR)/func_breakablesurf.o \
+	$(SERVER_OBJ_DIR)/func_dust.o \
+	$(SERVER_OBJ_DIR)/func_ladder_endpoint.o \
+	$(SERVER_OBJ_DIR)/func_lod.o \
+	$(SERVER_OBJ_DIR)/func_movelinear.o \
+	$(SERVER_OBJ_DIR)/func_occluder.o \
+	$(SERVER_OBJ_DIR)/func_smokevolume.o \
+	$(SERVER_OBJ_DIR)/game.o \
+	$(SERVER_OBJ_DIR)/game_ui.o \
+	$(SERVER_OBJ_DIR)/gamehandle.o \
+	$(SERVER_OBJ_DIR)/gameinterface.o \
+	$(SERVER_OBJ_DIR)/GameStats.o \
+	$(SERVER_OBJ_DIR)/gametrace_dll.o \
+	$(SERVER_OBJ_DIR)/genericactor.o \
+	$(SERVER_OBJ_DIR)/genericmonster.o \
+	$(SERVER_OBJ_DIR)/gib.o \
+	$(SERVER_OBJ_DIR)/globals.o \
+	$(SERVER_OBJ_DIR)/globalstate.o \
+	$(SERVER_OBJ_DIR)/guntarget.o \
+	$(SERVER_OBJ_DIR)/h_ai.o \
+	$(SERVER_OBJ_DIR)/h_cycler.o \
+	$(SERVER_OBJ_DIR)/h_export.o \
+	$(SERVER_OBJ_DIR)/hierarchy.o \
+	$(SERVER_OBJ_DIR)/hltvdirector.o \
+	$(SERVER_OBJ_DIR)/info_camera_link.o \
+	$(SERVER_OBJ_DIR)/init_factory.o \
+	$(SERVER_OBJ_DIR)/intermission.o \
+	$(SERVER_OBJ_DIR)/item_world.o \
+	$(SERVER_OBJ_DIR)/lightglow.o \
+	$(SERVER_OBJ_DIR)/lights.o \
+	$(SERVER_OBJ_DIR)/logic_measure_movement.o \
+	$(SERVER_OBJ_DIR)/logic_navigation.o \
+	$(SERVER_OBJ_DIR)/logicauto.o \
+	$(SERVER_OBJ_DIR)/logicentities.o \
+	$(SERVER_OBJ_DIR)/logicrelay.o \
+	$(SERVER_OBJ_DIR)/mapentities.o \
+	$(SERVER_OBJ_DIR)/maprules.o \
+	$(SERVER_OBJ_DIR)/MaterialModifyControl.o \
+	$(SERVER_OBJ_DIR)/message_entity.o \
+	$(SERVER_OBJ_DIR)/modelentities.o \
+	$(SERVER_OBJ_DIR)/movehelper_server.o \
+	$(SERVER_OBJ_DIR)/movement.o \
+	$(SERVER_OBJ_DIR)/nav_area.o \
+	$(SERVER_OBJ_DIR)/nav_colors.o \
+	$(SERVER_OBJ_DIR)/nav_edit.o \
+	$(SERVER_OBJ_DIR)/nav_file.o \
+	$(SERVER_OBJ_DIR)/nav_generate.o \
+	$(SERVER_OBJ_DIR)/nav_ladder.o \
+	$(SERVER_OBJ_DIR)/nav_mesh.o \
+	$(SERVER_OBJ_DIR)/nav_node.o \
+	$(SERVER_OBJ_DIR)/ndebugoverlay.o \
+	$(SERVER_OBJ_DIR)/npc_vehicledriver.o \
+	$(SERVER_OBJ_DIR)/particle_light.o \
+	$(SERVER_OBJ_DIR)/pathcorner.o \
+	$(SERVER_OBJ_DIR)/pathtrack.o \
+	$(SERVER_OBJ_DIR)/phys_controller.o \
+	$(SERVER_OBJ_DIR)/physconstraint.o \
+	$(SERVER_OBJ_DIR)/physics.o \
+	$(SERVER_OBJ_DIR)/physics_bone_follower.o \
+	$(SERVER_OBJ_DIR)/physics_cannister.o \
+	$(SERVER_OBJ_DIR)/physics_fx.o \
+	$(SERVER_OBJ_DIR)/physics_impact_damage.o \
+	$(SERVER_OBJ_DIR)/physics_main.o \
+	$(SERVER_OBJ_DIR)/physics_npc_solver.o \
+	$(SERVER_OBJ_DIR)/physics_prop_ragdoll.o \
+	$(SERVER_OBJ_DIR)/physobj.o \
+	$(SERVER_OBJ_DIR)/player.o \
+	$(SERVER_OBJ_DIR)/player_command.o \
+	$(SERVER_OBJ_DIR)/player_lagcompensation.o \
+	$(SERVER_OBJ_DIR)/player_pickup.o \
+	$(SERVER_OBJ_DIR)/player_resource.o \
+	$(SERVER_OBJ_DIR)/playerinfomanager.o \
+	$(SERVER_OBJ_DIR)/playerlocaldata.o \
+	$(SERVER_OBJ_DIR)/plugin_check.o \
+	$(SERVER_OBJ_DIR)/point_camera.o \
+	$(SERVER_OBJ_DIR)/point_devshot_camera.o \
+	$(SERVER_OBJ_DIR)/point_playermoveconstraint.o \
+	$(SERVER_OBJ_DIR)/point_spotlight.o \
+	$(SERVER_OBJ_DIR)/point_template.o \
+	$(SERVER_OBJ_DIR)/pointanglesensor.o \
+	$(SERVER_OBJ_DIR)/PointAngularVelocitySensor.o \
+	$(SERVER_OBJ_DIR)/pointhurt.o \
+	$(SERVER_OBJ_DIR)/pointteleport.o \
+	$(SERVER_OBJ_DIR)/props.o \
+	$(SERVER_OBJ_DIR)/spraycheck.o \
+	$(SERVER_OBJ_DIR)/ragdoll_manager.o \
+	$(SERVER_OBJ_DIR)/RagdollBoogie.o \
+	$(SERVER_OBJ_DIR)/recipientfilter.o \
+	$(SERVER_OBJ_DIR)/rope.o \
+	$(SERVER_OBJ_DIR)/saverestore_gamedll.o \
+	$(SERVER_OBJ_DIR)/sceneentity.o \
+	$(SERVER_OBJ_DIR)/scratchpad_gamedll_helpers.o \
+	$(SERVER_OBJ_DIR)/scripted.o \
+	$(SERVER_OBJ_DIR)/scriptedtarget.o \
+	$(SERVER_OBJ_DIR)/sendproxy.o \
+	$(SERVER_OBJ_DIR)/ServerNetworkProperty.o \
+	$(SERVER_OBJ_DIR)/shadowcontrol.o \
+	$(SERVER_OBJ_DIR)/simtimer.o \
+	$(SERVER_OBJ_DIR)/SkyCamera.o \
+	$(SERVER_OBJ_DIR)/sound.o \
+	$(SERVER_OBJ_DIR)/soundent.o \
+	$(SERVER_OBJ_DIR)/soundscape.o \
+	$(SERVER_OBJ_DIR)/soundscape_system.o \
+	$(SERVER_OBJ_DIR)/spotlightend.o \
+	$(SERVER_OBJ_DIR)/subs.o \
+	$(SERVER_OBJ_DIR)/sun.o \
+	$(SERVER_OBJ_DIR)/tanktrain.o \
+	$(SERVER_OBJ_DIR)/te_beamfollow.o \
+	$(SERVER_OBJ_DIR)/te_effect_dispatch.o \
+	$(SERVER_OBJ_DIR)/team.o \
+	$(SERVER_OBJ_DIR)/team_spawnpoint.o \
+	$(SERVER_OBJ_DIR)/TemplateEntities.o \
+	$(SERVER_OBJ_DIR)/tempmonster.o \
+	$(SERVER_OBJ_DIR)/terrainmodmgr.o \
+	$(SERVER_OBJ_DIR)/tesla.o \
+	$(SERVER_OBJ_DIR)/test_proxytoggle.o \
+	$(SERVER_OBJ_DIR)/test_stressentities.o \
+	$(SERVER_OBJ_DIR)/testfunctions.o \
+	$(SERVER_OBJ_DIR)/testtraceline.o \
+	$(SERVER_OBJ_DIR)/textstatsmgr.o \
+	$(SERVER_OBJ_DIR)/timedeventmgr.o \
+	$(SERVER_OBJ_DIR)/trains.o \
+	$(SERVER_OBJ_DIR)/triggers.o \
+	$(SERVER_OBJ_DIR)/util.o \
+	$(SERVER_OBJ_DIR)/variant_t.o \
+	$(SERVER_OBJ_DIR)/vehicle_base.o \
+	$(SERVER_OBJ_DIR)/vehicle_baseserver.o \
+	$(SERVER_OBJ_DIR)/vgui_gamedll_int.o \
+	$(SERVER_OBJ_DIR)/vguiscreen.o \
+	$(SERVER_OBJ_DIR)/waterbullet.o \
+	$(SERVER_OBJ_DIR)/wcedit.o \
+	$(SERVER_OBJ_DIR)/weight_button.o \
+	$(SERVER_OBJ_DIR)/world.o \
+	$(SERVER_OBJ_DIR)/stdafx.o \
+	$(SERVER_OBJ_DIR)/basetempentity.o \
+	$(SERVER_OBJ_DIR)/event_tempentity_tester.o \
+	$(SERVER_OBJ_DIR)/movie_explosion.o \
+	$(SERVER_OBJ_DIR)/particle_fire.o \
+	$(SERVER_OBJ_DIR)/particle_smokegrenade.o \
+	$(SERVER_OBJ_DIR)/plasma.o \
+	$(SERVER_OBJ_DIR)/smokestack.o \
+	$(SERVER_OBJ_DIR)/steamjet.o \
+	$(SERVER_OBJ_DIR)/te.o \
+	$(SERVER_OBJ_DIR)/te_armorricochet.o \
+	$(SERVER_OBJ_DIR)/te_basebeam.o \
+	$(SERVER_OBJ_DIR)/te_beamentpoint.o \
+	$(SERVER_OBJ_DIR)/te_beaments.o \
+	$(SERVER_OBJ_DIR)/te_beamlaser.o \
+	$(SERVER_OBJ_DIR)/te_beampoints.o \
+	$(SERVER_OBJ_DIR)/te_beamring.o \
+	$(SERVER_OBJ_DIR)/te_beamringpoint.o \
+	$(SERVER_OBJ_DIR)/te_beamspline.o \
+	$(SERVER_OBJ_DIR)/te_bloodsprite.o \
+	$(SERVER_OBJ_DIR)/te_bloodstream.o \
+	$(SERVER_OBJ_DIR)/te_breakmodel.o \
+	$(SERVER_OBJ_DIR)/te_bspdecal.o \
+	$(SERVER_OBJ_DIR)/te_bubbles.o \
+	$(SERVER_OBJ_DIR)/te_bubbletrail.o \
+	$(SERVER_OBJ_DIR)/te_decal.o \
+	$(SERVER_OBJ_DIR)/te_dynamiclight.o \
+	$(SERVER_OBJ_DIR)/te_energysplash.o \
+	$(SERVER_OBJ_DIR)/te_explosion.o \
+	$(SERVER_OBJ_DIR)/te_fizz.o \
+	$(SERVER_OBJ_DIR)/te_footprintdecal.o \
+	$(SERVER_OBJ_DIR)/te_glassshatter.o \
+	$(SERVER_OBJ_DIR)/te_glowsprite.o \
+	$(SERVER_OBJ_DIR)/te_impact.o \
+	$(SERVER_OBJ_DIR)/te_killplayerattachments.o \
+	$(SERVER_OBJ_DIR)/te_largefunnel.o \
+	$(SERVER_OBJ_DIR)/te_muzzleflash.o \
+	$(SERVER_OBJ_DIR)/te_particlesystem.o \
+	$(SERVER_OBJ_DIR)/te_physicsprop.o \
+	$(SERVER_OBJ_DIR)/te_playerdecal.o \
+	$(SERVER_OBJ_DIR)/te_projecteddecal.o \
+	$(SERVER_OBJ_DIR)/te_showline.o \
+	$(SERVER_OBJ_DIR)/te_smoke.o \
+	$(SERVER_OBJ_DIR)/te_sparks.o \
+	$(SERVER_OBJ_DIR)/te_sprite.o \
+	$(SERVER_OBJ_DIR)/te_spritespray.o \
+	$(SERVER_OBJ_DIR)/te_worlddecal.o \
+	$(SERVER_OBJ_DIR)/weapon_cubemap.o \
+	$(SERVER_OBJ_DIR)/entity_tools_server.o \
+	$(SERVER_OBJ_DIR)/toolframework_server.o \
+
+COMMON_OBJS= \
+	$(COMMON_OBJ_DIR)/randoverride.o \
+
+GAME_SHARED_OBJS= \
+	$(GAME_SHARED_OBJ_DIR)/activitylist.o \
+	$(GAME_SHARED_OBJ_DIR)/ammodef.o \
+	$(GAME_SHARED_OBJ_DIR)/animation.o \
+	$(GAME_SHARED_OBJ_DIR)/base_playeranimstate.o \
+	$(GAME_SHARED_OBJ_DIR)/basecombatcharacter_shared.o \
+	$(GAME_SHARED_OBJ_DIR)/basecombatweapon_shared.o \
+	$(GAME_SHARED_OBJ_DIR)/baseentity_shared.o \
+	$(GAME_SHARED_OBJ_DIR)/basegrenade_shared.o \
+	$(GAME_SHARED_OBJ_DIR)/baseparticleentity.o \
+	$(GAME_SHARED_OBJ_DIR)/baseplayer_shared.o \
+	$(GAME_SHARED_OBJ_DIR)/baseviewmodel_shared.o \
+	$(GAME_SHARED_OBJ_DIR)/beam_shared.o \
+	$(GAME_SHARED_OBJ_DIR)/collisionproperty.o \
+	$(GAME_SHARED_OBJ_DIR)/death_pose.o \
+	$(GAME_SHARED_OBJ_DIR)/debugoverlay_shared.o \
+	$(GAME_SHARED_OBJ_DIR)/decals.o \
+	$(GAME_SHARED_OBJ_DIR)/effect_dispatch_data.o \
+	$(GAME_SHARED_OBJ_DIR)/ehandle.o \
+	$(GAME_SHARED_OBJ_DIR)/entitylist_base.o \
+	$(GAME_SHARED_OBJ_DIR)/EntityParticleTrail_Shared.o \
+	$(GAME_SHARED_OBJ_DIR)/env_detail_controller.o \
+	$(GAME_SHARED_OBJ_DIR)/env_wind_shared.o \
+	$(GAME_SHARED_OBJ_DIR)/eventlist.o \
+	$(GAME_SHARED_OBJ_DIR)/func_ladder.o \
+	$(GAME_SHARED_OBJ_DIR)/gamemovement.o \
+	$(GAME_SHARED_OBJ_DIR)/gamerules.o \
+	$(GAME_SHARED_OBJ_DIR)/gamerules_register.o \
+	$(GAME_SHARED_OBJ_DIR)/gamestringpool.o \
+	$(GAME_SHARED_OBJ_DIR)/gamevars_shared.o \
+	$(GAME_SHARED_OBJ_DIR)/igamesystem.o \
+	$(GAME_SHARED_OBJ_DIR)/interval.o \
+	$(GAME_SHARED_OBJ_DIR)/mapentities_shared.o \
+	$(GAME_SHARED_OBJ_DIR)/ModelSoundsCache.o \
+	$(GAME_SHARED_OBJ_DIR)/movevars_shared.o \
+	$(GAME_SHARED_OBJ_DIR)/multiplay_gamerules.o \
+	$(GAME_SHARED_OBJ_DIR)/obstacle_pushaway.o \
+	$(GAME_SHARED_OBJ_DIR)/physics_main_shared.o \
+	$(GAME_SHARED_OBJ_DIR)/physics_saverestore.o \
+	$(GAME_SHARED_OBJ_DIR)/physics_shared.o \
+	$(GAME_SHARED_OBJ_DIR)/point_posecontroller.o \
+	$(GAME_SHARED_OBJ_DIR)/precache_register.o \
+	$(GAME_SHARED_OBJ_DIR)/predictableid.o \
+	$(GAME_SHARED_OBJ_DIR)/predicted_viewmodel.o \
+	$(GAME_SHARED_OBJ_DIR)/props_shared.o \
+	$(GAME_SHARED_OBJ_DIR)/ragdoll_shared.o \
+	$(GAME_SHARED_OBJ_DIR)/rope_helpers.o \
+	$(GAME_SHARED_OBJ_DIR)/saverestore.o \
+	$(GAME_SHARED_OBJ_DIR)/SceneCache.o \
+	$(GAME_SHARED_OBJ_DIR)/sceneentity_shared.o \
+	$(GAME_SHARED_OBJ_DIR)/sequence_Transitioner.o \
+	$(GAME_SHARED_OBJ_DIR)/sheetsimulator.o \
+	$(GAME_SHARED_OBJ_DIR)/singleplay_gamerules.o \
+	$(GAME_SHARED_OBJ_DIR)/SoundEmitterSystem.o \
+	$(GAME_SHARED_OBJ_DIR)/soundenvelope.o \
+	$(GAME_SHARED_OBJ_DIR)/Sprite.o \
+	$(GAME_SHARED_OBJ_DIR)/studio_shared.o \
+	$(GAME_SHARED_OBJ_DIR)/takedamageinfo.o \
+	$(GAME_SHARED_OBJ_DIR)/teamplay_gamerules.o \
+	$(GAME_SHARED_OBJ_DIR)/test_ehandle.o \
+	$(GAME_SHARED_OBJ_DIR)/usercmd.o \
+	$(GAME_SHARED_OBJ_DIR)/util_shared.o \
+	$(GAME_SHARED_OBJ_DIR)/voice_gamemgr.o \
+	$(GAME_SHARED_OBJ_DIR)/weapon_parse.o \
+	$(GAME_SHARED_OBJ_DIR)/weapon_proficiency.o \
+	$(GAME_SHARED_OBJ_DIR)/SpriteTrail.o \
+	$(GAME_SHARED_OBJ_DIR)/usermessages.o \
+
+GAME_SHARED_CSTRIKE_OBJS= \
+	$(GAME_SHARED_CSTRIKE_OBJ_DIR)/basecsgrenade_projectile.o \
+	$(GAME_SHARED_CSTRIKE_OBJ_DIR)/cs_ammodef.o \
+	$(GAME_SHARED_CSTRIKE_OBJ_DIR)/cs_blackmarket.o \
+	$(GAME_SHARED_CSTRIKE_OBJ_DIR)/cs_gamemovement.o \
+	$(GAME_SHARED_CSTRIKE_OBJ_DIR)/cs_gamerules.o \
+	$(GAME_SHARED_CSTRIKE_OBJ_DIR)/cs_player_shared.o \
+	$(GAME_SHARED_CSTRIKE_OBJ_DIR)/cs_playeranimstate.o \
+	$(GAME_SHARED_CSTRIKE_OBJ_DIR)/cs_shareddefs.o \
+	$(GAME_SHARED_CSTRIKE_OBJ_DIR)/cs_urlretrieveprices.o \
+	$(GAME_SHARED_CSTRIKE_OBJ_DIR)/cs_usermessages.o \
+	$(GAME_SHARED_CSTRIKE_OBJ_DIR)/cs_weapon_parse.o \
+	$(GAME_SHARED_CSTRIKE_OBJ_DIR)/flashbang_projectile.o \
+	$(GAME_SHARED_CSTRIKE_OBJ_DIR)/fx_cs_shared.o \
+	$(GAME_SHARED_CSTRIKE_OBJ_DIR)/hegrenade_projectile.o \
+	$(GAME_SHARED_CSTRIKE_OBJ_DIR)/weapon_ak47.o \
+	$(GAME_SHARED_CSTRIKE_OBJ_DIR)/weapon_aug.o \
+	$(GAME_SHARED_CSTRIKE_OBJ_DIR)/weapon_awp.o \
+	$(GAME_SHARED_CSTRIKE_OBJ_DIR)/weapon_basecsgrenade.o \
+	$(GAME_SHARED_CSTRIKE_OBJ_DIR)/weapon_c4.o \
+	$(GAME_SHARED_CSTRIKE_OBJ_DIR)/weapon_csbase.o \
+	$(GAME_SHARED_CSTRIKE_OBJ_DIR)/weapon_csbasegun.o \
+	$(GAME_SHARED_CSTRIKE_OBJ_DIR)/weapon_deagle.o \
+	$(GAME_SHARED_CSTRIKE_OBJ_DIR)/weapon_elite.o \
+	$(GAME_SHARED_CSTRIKE_OBJ_DIR)/weapon_famas.o \
+	$(GAME_SHARED_CSTRIKE_OBJ_DIR)/weapon_fiveseven.o \
+	$(GAME_SHARED_CSTRIKE_OBJ_DIR)/weapon_flashbang.o \
+	$(GAME_SHARED_CSTRIKE_OBJ_DIR)/weapon_g3sg1.o \
+	$(GAME_SHARED_CSTRIKE_OBJ_DIR)/weapon_galil.o \
+	$(GAME_SHARED_CSTRIKE_OBJ_DIR)/weapon_glock.o \
+	$(GAME_SHARED_CSTRIKE_OBJ_DIR)/weapon_hegrenade.o \
+	$(GAME_SHARED_CSTRIKE_OBJ_DIR)/weapon_knife.o \
+	$(GAME_SHARED_CSTRIKE_OBJ_DIR)/weapon_m249.o \
+	$(GAME_SHARED_CSTRIKE_OBJ_DIR)/weapon_m3.o \
+	$(GAME_SHARED_CSTRIKE_OBJ_DIR)/weapon_m4a1.o \
+	$(GAME_SHARED_CSTRIKE_OBJ_DIR)/weapon_mac10.o \
+	$(GAME_SHARED_CSTRIKE_OBJ_DIR)/weapon_mp5navy.o \
+	$(GAME_SHARED_CSTRIKE_OBJ_DIR)/weapon_p228.o \
+	$(GAME_SHARED_CSTRIKE_OBJ_DIR)/weapon_p90.o \
+	$(GAME_SHARED_CSTRIKE_OBJ_DIR)/weapon_scout.o \
+	$(GAME_SHARED_CSTRIKE_OBJ_DIR)/weapon_sg550.o \
+	$(GAME_SHARED_CSTRIKE_OBJ_DIR)/weapon_sg552.o \
+	$(GAME_SHARED_CSTRIKE_OBJ_DIR)/weapon_smokegrenade.o \
+	$(GAME_SHARED_CSTRIKE_OBJ_DIR)/weapon_tmp.o \
+	$(GAME_SHARED_CSTRIKE_OBJ_DIR)/weapon_ump45.o \
+	$(GAME_SHARED_CSTRIKE_OBJ_DIR)/weapon_usp.o \
+	$(GAME_SHARED_CSTRIKE_OBJ_DIR)/weapon_xm1014.o \
+
+GAME_SHARED_CSTRIKE_BOT_OBJS= \
+	$(GAME_SHARED_CSTRIKE_BOT_OBJ_DIR)/bot.o \
+	$(GAME_SHARED_CSTRIKE_BOT_OBJ_DIR)/bot_hide.o \
+	$(GAME_SHARED_CSTRIKE_BOT_OBJ_DIR)/bot_manager.o \
+	$(GAME_SHARED_CSTRIKE_BOT_OBJ_DIR)/bot_profile.o \
+	$(GAME_SHARED_CSTRIKE_BOT_OBJ_DIR)/bot_util.o \
+	$(GAME_SHARED_CSTRIKE_BOT_OBJ_DIR)/nav_path.o \
+	$(GAME_SHARED_CSTRIKE_BOT_OBJ_DIR)/shared_util.o \
+
+GAME_SHARED_HL2_OBJS= \
+	$(GAME_SHARED_HL2_OBJ_DIR)/survival_gamerules.o \
+
+GAME_SHARED_PORTAL_OBJS= \
+	$(GAME_SHARED_PORTAL_OBJ_DIR)/portal_shareddefs.o \
+
+PUBLIC_OBJS= \
+	$(PUBLIC_OBJ_DIR)/bone_setup.o \
+	$(PUBLIC_OBJ_DIR)/collisionutils.o \
+	$(PUBLIC_OBJ_DIR)/dt_send.o \
+	$(PUBLIC_OBJ_DIR)/dt_utlvector_common.o \
+	$(PUBLIC_OBJ_DIR)/dt_utlvector_send.o \
+	$(PUBLIC_OBJ_DIR)/editor_sendcommand.o \
+	$(PUBLIC_OBJ_DIR)/filesystem_helpers.o \
+	$(PUBLIC_OBJ_DIR)/IceKey.o \
+	$(PUBLIC_OBJ_DIR)/interpolatortypes.o \
+	$(PUBLIC_OBJ_DIR)/map_utils.o \
+	$(PUBLIC_OBJ_DIR)/networkvar.o \
+	$(PUBLIC_OBJ_DIR)/polyhedron.o \
+	$(PUBLIC_OBJ_DIR)/registry.o \
+	$(PUBLIC_OBJ_DIR)/rope_physics.o \
+	$(PUBLIC_OBJ_DIR)/scratchpad3d.o \
+	$(PUBLIC_OBJ_DIR)/ScratchPadUtils.o \
+	$(PUBLIC_OBJ_DIR)/server_class.o \
+	$(PUBLIC_OBJ_DIR)/simple_physics.o \
+	$(PUBLIC_OBJ_DIR)/SoundParametersInternal.o \
+	$(PUBLIC_OBJ_DIR)/stringregistry.o \
+	$(PUBLIC_OBJ_DIR)/studio.o \
+	$(PUBLIC_OBJ_DIR)/vmatrix.o \
+
+PUBLIC_HAPTICS_OBJS= \
+	$(PUBLIC_HAPTICS_OBJ_DIR)/haptic_utils.o \
+
+PUBLIC_KEYFRAME_OBJS= \
+	$(PUBLIC_KEYFRAME_OBJ_DIR)/keyframe.o \
+
+PUBLIC_TIER0_OBJS= \
+	$(PUBLIC_TIER0_OBJ_DIR)/memoverride.o \
+
+PUBLIC_VGUI_CONTROLS_OBJS= \
+	$(PUBLIC_VGUI_CONTROLS_OBJ_DIR)/vgui_controls.o \
+
+CSTRIKE_OBJS= \
+	$(CSTRIKE_OBJ_DIR)/cs_autobuy.o \
+	$(CSTRIKE_OBJ_DIR)/cs_client.o \
+	$(CSTRIKE_OBJ_DIR)/cs_eventlog.o \
+	$(CSTRIKE_OBJ_DIR)/cs_gameinterface.o \
+	$(CSTRIKE_OBJ_DIR)/cs_gamestats.o \
+	$(CSTRIKE_OBJ_DIR)/cs_hltvdirector.o \
+	$(CSTRIKE_OBJ_DIR)/cs_player.o \
+	$(CSTRIKE_OBJ_DIR)/cs_player_resource.o \
+	$(CSTRIKE_OBJ_DIR)/cs_playermove.o \
+	$(CSTRIKE_OBJ_DIR)/cs_team.o \
+	$(CSTRIKE_OBJ_DIR)/cs_vehicle_jeep.o \
+	$(CSTRIKE_OBJ_DIR)/func_bomb_target.o \
+	$(CSTRIKE_OBJ_DIR)/func_buy_zone.o \
+	$(CSTRIKE_OBJ_DIR)/func_hostage_rescue.o \
+	$(CSTRIKE_OBJ_DIR)/hintmessage.o \
+	$(CSTRIKE_OBJ_DIR)/info_view_parameters.o \
+	$(CSTRIKE_OBJ_DIR)/item_ammo.o \
+	$(CSTRIKE_OBJ_DIR)/item_assaultsuit.o \
+	$(CSTRIKE_OBJ_DIR)/item_defuser.o \
+	$(CSTRIKE_OBJ_DIR)/item_kevlar.o \
+	$(CSTRIKE_OBJ_DIR)/item_nvgs.o \
+	$(CSTRIKE_OBJ_DIR)/mapinfo.o \
+	$(CSTRIKE_OBJ_DIR)/point_surroundtest.o \
+	$(CSTRIKE_OBJ_DIR)/smokegrenade_projectile.o \
+	$(CSTRIKE_OBJ_DIR)/te_radioicon.o \
+	$(CSTRIKE_OBJ_DIR)/te_shotgun_shot.o \
+
+CSTRIKE_BOT_OBJS= \
+	$(CSTRIKE_BOT_OBJ_DIR)/cs_bot.o \
+	$(CSTRIKE_BOT_OBJ_DIR)/cs_bot_chatter.o \
+	$(CSTRIKE_BOT_OBJ_DIR)/cs_bot_event.o \
+	$(CSTRIKE_BOT_OBJ_DIR)/cs_bot_event_bomb.o \
+	$(CSTRIKE_BOT_OBJ_DIR)/cs_bot_event_player.o \
+	$(CSTRIKE_BOT_OBJ_DIR)/cs_bot_event_weapon.o \
+	$(CSTRIKE_BOT_OBJ_DIR)/cs_bot_init.o \
+	$(CSTRIKE_BOT_OBJ_DIR)/cs_bot_listen.o \
+	$(CSTRIKE_BOT_OBJ_DIR)/cs_bot_manager.o \
+	$(CSTRIKE_BOT_OBJ_DIR)/cs_bot_nav.o \
+	$(CSTRIKE_BOT_OBJ_DIR)/cs_bot_pathfind.o \
+	$(CSTRIKE_BOT_OBJ_DIR)/cs_bot_radio.o \
+	$(CSTRIKE_BOT_OBJ_DIR)/cs_bot_statemachine.o \
+	$(CSTRIKE_BOT_OBJ_DIR)/cs_bot_update.o \
+	$(CSTRIKE_BOT_OBJ_DIR)/cs_bot_vision.o \
+	$(CSTRIKE_BOT_OBJ_DIR)/cs_bot_weapon.o \
+	$(CSTRIKE_BOT_OBJ_DIR)/cs_bot_weapon_id.o \
+	$(CSTRIKE_BOT_OBJ_DIR)/cs_gamestate.o \
+
+CSTRIKE_BOT_STATES_OBJS= \
+	$(CSTRIKE_BOT_STATES_OBJ_DIR)/cs_bot_attack.o \
+	$(CSTRIKE_BOT_STATES_OBJ_DIR)/cs_bot_buy.o \
+	$(CSTRIKE_BOT_STATES_OBJ_DIR)/cs_bot_defuse_bomb.o \
+	$(CSTRIKE_BOT_STATES_OBJ_DIR)/cs_bot_escape_from_bomb.o \
+	$(CSTRIKE_BOT_STATES_OBJ_DIR)/cs_bot_fetch_bomb.o \
+	$(CSTRIKE_BOT_STATES_OBJ_DIR)/cs_bot_follow.o \
+	$(CSTRIKE_BOT_STATES_OBJ_DIR)/cs_bot_hide.o \
+	$(CSTRIKE_BOT_STATES_OBJ_DIR)/cs_bot_hunt.o \
+	$(CSTRIKE_BOT_STATES_OBJ_DIR)/cs_bot_idle.o \
+	$(CSTRIKE_BOT_STATES_OBJ_DIR)/cs_bot_investigate_noise.o \
+	$(CSTRIKE_BOT_STATES_OBJ_DIR)/cs_bot_move_to.o \
+	$(CSTRIKE_BOT_STATES_OBJ_DIR)/cs_bot_open_door.o \
+	$(CSTRIKE_BOT_STATES_OBJ_DIR)/cs_bot_plant_bomb.o \
+	$(CSTRIKE_BOT_STATES_OBJ_DIR)/cs_bot_use_entity.o \
+
+CSTRIKE_HOSTAGE_OBJS= \
+	$(CSTRIKE_HOSTAGE_OBJ_DIR)/cs_simple_hostage.o \
+
+HL2_OBJS= \
+	$(HL2_OBJ_DIR)/Func_Monitor.o \
+	$(HL2_OBJ_DIR)/te_gaussexplosion.o \
+	$(HL2_OBJ_DIR)/ai_behavior_operator.o \
+	$(HL2_OBJ_DIR)/WaterLODControl.o \
+
+# Every object that goes into the DLL. Declared once so the link line, the
+# dependency graph and the header dependency list cannot drift apart.
+ALL_OBJS=$(SERVER_OBJS) $(COMMON_OBJS) $(GAME_SHARED_OBJS) \
+	$(GAME_SHARED_CSTRIKE_OBJS) $(GAME_SHARED_CSTRIKE_BOT_OBJS) $(GAME_SHARED_HL2_OBJS) \
+	$(GAME_SHARED_PORTAL_OBJS) $(PUBLIC_OBJS) $(PUBLIC_HAPTICS_OBJS) $(PUBLIC_KEYFRAME_OBJS) \
+	$(PUBLIC_TIER0_OBJS) $(PUBLIC_VGUI_CONTROLS_OBJS) $(CSTRIKE_OBJS) $(CSTRIKE_BOT_OBJS) \
+	$(CSTRIKE_BOT_STATES_OBJS) $(CSTRIKE_HOSTAGE_OBJS) $(HL2_OBJS)
+
+all: dirs $(NAME)_$(ARCH).$(SHLIBEXT) undefinedcheck
+
+# The engine supplies a fixed set of exports to the game DLL at load time, so the link cannot
+# use -Wl,--no-undefined. Fail the build instead if the DLL ends up with an undefined symbol
+# that is not one of those exports: the engine would refuse to dlopen it and segfault right
+# after "Console initialized.". See check_undefined.sh. UNDEFCHECK_SKIP=1 bypasses the check.
+UNDEFCHECK_SKIP?=
+
+.PHONY: dirs undefinedcheck
+
+undefinedcheck: $(NAME)_$(ARCH).$(SHLIBEXT)
+	@if [ "$(UNDEFCHECK_SKIP)" = "1" ]; then \
+		echo "undefined symbols: check skipped (UNDEFCHECK_SKIP=1)"; \
+	else \
+		sh ./check_undefined.sh $(BUILD_DIR)/$(NAME)_$(ARCH).$(SHLIBEXT); \
+	fi
+
+dirs:
+	-mkdir -p $(SERVER_OBJ_DIR)
+	-mkdir -p $(COMMON_OBJ_DIR)
+	-mkdir -p $(GAME_SHARED_OBJ_DIR)
+	-mkdir -p $(GAME_SHARED_CSTRIKE_OBJ_DIR)
+	-mkdir -p $(GAME_SHARED_CSTRIKE_BOT_OBJ_DIR)
+	-mkdir -p $(GAME_SHARED_HL2_OBJ_DIR)
+	-mkdir -p $(GAME_SHARED_PORTAL_OBJ_DIR)
+	-mkdir -p $(PUBLIC_OBJ_DIR)
+	-mkdir -p $(PUBLIC_HAPTICS_OBJ_DIR)
+	-mkdir -p $(PUBLIC_KEYFRAME_OBJ_DIR)
+	-mkdir -p $(PUBLIC_TIER0_OBJ_DIR)
+	-mkdir -p $(PUBLIC_VGUI_CONTROLS_OBJ_DIR)
+	-mkdir -p $(CSTRIKE_OBJ_DIR)
+	-mkdir -p $(CSTRIKE_BOT_OBJ_DIR)
+	-mkdir -p $(CSTRIKE_BOT_STATES_OBJ_DIR)
+	-mkdir -p $(CSTRIKE_HOSTAGE_OBJ_DIR)
+	-mkdir -p $(HL2_OBJ_DIR)
+
+# Static archives the link pulls in (see LDFLAGS in the top-level Makefile).
+# Listed as prerequisites so rebuilding them with `make libs` relinks the DLL
+# instead of leaving a stale binary behind.
+SERVER_LIBS=tier1_$(ARCH).a mathlib_$(ARCH).a choreoobjects_$(ARCH).a
+
+$(NAME)_$(ARCH).$(SHLIBEXT): $(ALL_OBJS) $(SERVER_LIBS)
+	$(CLINK) $(SHLIBLDFLAGS) -Wl,-Map,$@_map.txt -o $(BUILD_DIR)/$@ $(ALL_OBJS) $(LDFLAGS) $(CPP_LIB)
+
+$(SERVER_OBJ_DIR)/%.o: $(SERVER_SRC_DIR)/%.cpp | dirs
+	$(DO_CC)
+
+$(COMMON_OBJ_DIR)/%.o: $(COMMON_SRC_DIR)/%.cpp | dirs
+	$(DO_CC)
+
+$(GAME_SHARED_OBJ_DIR)/%.o: $(GAME_SHARED_SRC_DIR)/%.cpp | dirs
+	$(DO_CC)
+
+$(GAME_SHARED_CSTRIKE_OBJ_DIR)/%.o: $(GAME_SHARED_CSTRIKE_SRC_DIR)/%.cpp | dirs
+	$(DO_CC)
+
+$(GAME_SHARED_CSTRIKE_BOT_OBJ_DIR)/%.o: $(GAME_SHARED_CSTRIKE_BOT_SRC_DIR)/%.cpp | dirs
+	$(DO_CC)
+
+$(GAME_SHARED_HL2_OBJ_DIR)/%.o: $(GAME_SHARED_HL2_SRC_DIR)/%.cpp | dirs
+	$(DO_CC)
+
+$(GAME_SHARED_PORTAL_OBJ_DIR)/%.o: $(GAME_SHARED_PORTAL_SRC_DIR)/%.cpp | dirs
+	$(DO_CC)
+
+$(PUBLIC_OBJ_DIR)/%.o: $(PUBLIC_SRC_DIR)/%.cpp | dirs
+	$(DO_CC)
+
+$(PUBLIC_HAPTICS_OBJ_DIR)/%.o: $(PUBLIC_HAPTICS_SRC_DIR)/%.cpp | dirs
+	$(DO_CC)
+
+$(PUBLIC_KEYFRAME_OBJ_DIR)/%.o: $(PUBLIC_KEYFRAME_SRC_DIR)/%.cpp | dirs
+	$(DO_CC)
+
+$(PUBLIC_TIER0_OBJ_DIR)/%.o: $(PUBLIC_TIER0_SRC_DIR)/%.cpp | dirs
+	$(DO_CC)
+
+$(PUBLIC_VGUI_CONTROLS_OBJ_DIR)/%.o: $(PUBLIC_VGUI_CONTROLS_SRC_DIR)/%.cpp | dirs
+	$(DO_CC)
+
+$(CSTRIKE_OBJ_DIR)/%.o: $(CSTRIKE_SRC_DIR)/%.cpp | dirs
+	$(DO_CC)
+
+$(CSTRIKE_BOT_OBJ_DIR)/%.o: $(CSTRIKE_BOT_SRC_DIR)/%.cpp | dirs
+	$(DO_CC)
+
+$(CSTRIKE_BOT_STATES_OBJ_DIR)/%.o: $(CSTRIKE_BOT_STATES_SRC_DIR)/%.cpp | dirs
+	$(DO_CC)
+
+$(CSTRIKE_HOSTAGE_OBJ_DIR)/%.o: $(CSTRIKE_HOSTAGE_SRC_DIR)/%.cpp | dirs
+	$(DO_CC)
+
+$(HL2_OBJ_DIR)/%.o: $(HL2_SRC_DIR)/%.cpp | dirs
+	$(DO_CC)
+
+clean:
+	rm -rf obj/$(NAME)_$(ARCH)
+	rm -f $(NAME)_$(ARCH).$(SHLIBEXT) $(NAME)_$(ARCH).$(SHLIBEXT)_map.txt
+
+# Header dependencies written by -MMD (see DEPFLAGS in the top-level Makefile).
+-include $(ALL_OBJS:.o=.d)
