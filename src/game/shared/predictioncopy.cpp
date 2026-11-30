@@ -11,8 +11,10 @@
 
 #if defined( CLIENT_DLL )
 
-#include "IGameSystem.h"
+#include "igamesystem.h"
+#if defined(_WIN32)
 #include <typeinfo.h>
+#endif
 
 #endif
 #include <memory.h>

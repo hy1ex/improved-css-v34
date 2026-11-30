@@ -24,7 +24,7 @@
 #include "sceneentity.h"
 #else
 #include <vgui_controls/Controls.h>
-#include <vgui/IVgui.h>
+#include <vgui/IVGui.h>
 #include "hud_closecaption.h"
 #define CRecipientFilter C_RecipientFilter
 #endif

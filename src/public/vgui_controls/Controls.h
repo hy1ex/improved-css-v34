@@ -14,6 +14,8 @@
 
 #include <vgui/VGUI.h>
 #include <vgui/IPanel.h>
+#include <vgui/KeyCode.h>
+#include <vgui/MouseCode.h>
 #include <vstdlib/IKeyValuesSystem.h>
 
 #include "tier1/interface.h"
@@ -116,8 +118,12 @@ class ImageList;
 class TextImage;
 
 // vgui enumerations
+#ifndef KEYCODE_H
 enum KeyCode;
+#endif
+#ifndef MOUSECODE_H
 enum MouseCode;
+#endif
 
 } // namespace vgui
 

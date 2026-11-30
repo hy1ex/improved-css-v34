@@ -306,6 +306,7 @@ private:
 
 int CSoundPatch::g_SoundPatchCount = 0;
 
+#ifdef GAME_DLL
 CON_COMMAND( report_soundpatch, "reports sound patch count" )
 {
 	if ( !UTIL_IsCommandIssuedByServerAdmin() )
@@ -313,6 +314,7 @@ CON_COMMAND( report_soundpatch, "reports sound patch count" )
 	
 	Msg("Current sound patches: %d\n", CSoundPatch::g_SoundPatchCount );
 }
+#endif
 DEFINE_FIXEDSIZE_ALLOCATOR( CSoundPatch, 64, CMemoryPool::GROW_FAST );
 
 BEGIN_SIMPLE_DATADESC( CSoundPatch )

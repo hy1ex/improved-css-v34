@@ -1,0 +1,542 @@
+#
+# SDK Makefile for the CS client DLL (x86 Linux)
+#
+# Targets:
+#   make -f Makefile.client_cstrike            build client_i486.so
+#   make -f Makefile.client_cstrike clean      delete its objects and binary
+#
+# The source list below is game/client plus the game/shared translation units
+# that the client project (client_cstrike) compiles; paths are spelled exactly
+# as they are on disk, so the build works on a case-sensitive filesystem.
+#
+# Normally invoked through the umbrella Makefile:  make client
+#
+
+#############################################################################
+# Developer configurable items
+#############################################################################
+
+NAME=client
+
+CC ?= i686-unknown-linux-gnu-gcc
+CPLUS ?= i686-unknown-linux-gnu-g++
+CLINK ?= i686-unknown-linux-gnu-g++
+CPP_LIB ?=
+
+# the CPU target for the build, must be i486 for now
+ARCH=i486
+ARCH_CFLAGS ?= -mtune=i686 -march=prescott -mfpmath=sse -mmmx -msse -msse2 -msse3 -O2
+
+# -fpermissive is so gcc 3.4.x doesn't complain about some template stuff
+BASE_CFLAGS ?= -fpermissive -D_LINUX -DNDEBUG -Dstricmp=strcasecmp -D_stricmp=strcasecmp \
+	-D_strnicmp=strncasecmp -Dstrnicmp=strncasecmp -D_vsnprintf=vsnprintf \
+	-D_alloca=alloca -Dstrcmpi=strcasecmp \
+	-D_cdecl= -D__cdecl= -D_stdcall= -D__stdcall= -D_snwprintf=swprintf
+
+USER_CFLAGS ?=
+
+SHLIBEXT=so
+SHLIBLDFLAGS=-shared
+DEPFLAGS ?= -MMD -MP
+
+CFLAGS=$(USER_CFLAGS) $(ARCH_CFLAGS) $(BASE_CFLAGS) -pipe -Usprintf -Ustrncpy -UPROTECTED_THINGS_ENABLE
+
+#############################################################################
+# Things below here shouldn't need to be altered
+#############################################################################
+
+SOURCE_DIR=..
+CLIENT_SRC_DIR=$(SOURCE_DIR)/game/client
+GAME_SHARED_SRC_DIR=$(SOURCE_DIR)/game/shared
+BUILD_DIR=.
+BUILD_OBJ_DIR=$(BUILD_DIR)/obj
+OBJ_ROOT=$(BUILD_OBJ_DIR)/$(NAME)_$(ARCH)
+
+LDFLAGS ?= -lm -ldl tier1_i486.a mathlib_i486.a choreoobjects_i486.a tier0_i486.so vstdlib_i486.so
+
+INCLUDES=-I$(SOURCE_DIR) -I$(SOURCE_DIR)/public -I$(SOURCE_DIR)/public/tier0 \
+	-I$(SOURCE_DIR)/public/tier1 -I$(SOURCE_DIR)/public/vgui_controls \
+	-I$(SOURCE_DIR)/public/cl_dll -I$(SOURCE_DIR)/common \
+	-I$(SOURCE_DIR)/game/client -I$(SOURCE_DIR)/game/client/game_controls \
+	-I$(SOURCE_DIR)/game/client/cstrike -I$(SOURCE_DIR)/game/client/cstrike/VGUI \
+	-I$(SOURCE_DIR)/game/client/hl2_hud -I$(SOURCE_DIR)/game/shared \
+	-I$(SOURCE_DIR)/game/shared/cstrike \
+	-I$(SOURCE_DIR)/vgui2/include -I$(SOURCE_DIR)/vgui2/controls \
+	-I$(SOURCE_DIR)/materialsystem/include
+
+DEFINES=-DCLIENT_DLL -DCSTRIKE_DLL -DVECTOR -DBOTS
+
+DO_CC=$(CPLUS) -w $(INCLUDES) $(DEFINES) $(CFLAGS) $(DEPFLAGS) -o $@ -c $<
+DO_LINK=$(CLINK) $(SHLIBLDFLAGS) -Wl,-Map,$(BUILD_DIR)/$(NAME)_$(ARCH).$(SHLIBEXT)_map.txt \
+	-o $(BUILD_DIR)/$(NAME)_$(ARCH).$(SHLIBEXT) $(OBJS) $(LDFLAGS) $(CPP_LIB)
+
+#############################################################################
+# Sources (game/client + the shared TUs of the client project)
+#############################################################################
+
+# Not built on Linux:
+#   game/client/hud_lcd.cpp            - Logitech G15 LCD, needs IG15 (Windows driver)
+#   game/client/c_func_breakablesurf.cpp - uses EDGE_* constants from a header this
+#                                        tree does not carry
+CLIENT_SRCS=\
+	$(SOURCE_DIR)/game/shared/activitylist.cpp \
+	$(SOURCE_DIR)/game/shared/ammodef.cpp \
+	$(SOURCE_DIR)/game/shared/animation.cpp \
+	$(SOURCE_DIR)/game/shared/basecombatcharacter_shared.cpp \
+	$(SOURCE_DIR)/game/shared/basecombatweapon_shared.cpp \
+	$(SOURCE_DIR)/game/shared/baseentity_shared.cpp \
+	$(SOURCE_DIR)/game/shared/basegrenade_shared.cpp \
+	$(SOURCE_DIR)/game/shared/baseparticleentity.cpp \
+	$(SOURCE_DIR)/game/shared/baseplayer_shared.cpp \
+	$(SOURCE_DIR)/game/shared/baseviewmodel_shared.cpp \
+	$(SOURCE_DIR)/game/shared/base_playeranimstate.cpp \
+	$(SOURCE_DIR)/game/shared/beam_shared.cpp \
+	$(SOURCE_DIR)/game/shared/choreoactor.cpp \
+	$(SOURCE_DIR)/game/shared/choreochannel.cpp \
+	$(SOURCE_DIR)/game/shared/choreoevent.cpp \
+	$(SOURCE_DIR)/game/shared/choreoscene.cpp \
+	$(SOURCE_DIR)/game/shared/collisionproperty.cpp \
+	$(SOURCE_DIR)/game/shared/cstrike/basecsgrenade_projectile.cpp \
+	$(SOURCE_DIR)/game/shared/cstrike/bot/shared_util.cpp \
+	$(SOURCE_DIR)/game/shared/cstrike/cs_ammodef.cpp \
+	$(SOURCE_DIR)/game/shared/cstrike/cs_gamemovement.cpp \
+	$(SOURCE_DIR)/game/shared/cstrike/cs_gamerules.cpp \
+	$(SOURCE_DIR)/game/shared/cstrike/cs_playeranimstate.cpp \
+	$(SOURCE_DIR)/game/shared/cstrike/cs_player_shared.cpp \
+	$(SOURCE_DIR)/game/shared/cstrike/cs_shareddefs.cpp \
+	$(SOURCE_DIR)/game/shared/cstrike/cs_usermessages.cpp \
+	$(SOURCE_DIR)/game/shared/cstrike/cs_weapon_parse.cpp \
+	$(SOURCE_DIR)/game/shared/cstrike/fx_cs_shared.cpp \
+	$(SOURCE_DIR)/game/shared/cstrike/weapon_ak47.cpp \
+	$(SOURCE_DIR)/game/shared/cstrike/weapon_aug.cpp \
+	$(SOURCE_DIR)/game/shared/cstrike/weapon_awp.cpp \
+	$(SOURCE_DIR)/game/shared/cstrike/weapon_basecsgrenade.cpp \
+	$(SOURCE_DIR)/game/shared/cstrike/weapon_c4.cpp \
+	$(SOURCE_DIR)/game/shared/cstrike/weapon_csbase.cpp \
+	$(SOURCE_DIR)/game/shared/cstrike/weapon_csbasegun.cpp \
+	$(SOURCE_DIR)/game/shared/cstrike/weapon_deagle.cpp \
+	$(SOURCE_DIR)/game/shared/cstrike/weapon_elite.cpp \
+	$(SOURCE_DIR)/game/shared/cstrike/weapon_famas.cpp \
+	$(SOURCE_DIR)/game/shared/cstrike/weapon_fiveseven.cpp \
+	$(SOURCE_DIR)/game/shared/cstrike/weapon_flashbang.cpp \
+	$(SOURCE_DIR)/game/shared/cstrike/weapon_g3sg1.cpp \
+	$(SOURCE_DIR)/game/shared/cstrike/weapon_galil.cpp \
+	$(SOURCE_DIR)/game/shared/cstrike/weapon_glock.cpp \
+	$(SOURCE_DIR)/game/shared/cstrike/weapon_hegrenade.cpp \
+	$(SOURCE_DIR)/game/shared/cstrike/weapon_knife.cpp \
+	$(SOURCE_DIR)/game/shared/cstrike/weapon_m249.cpp \
+	$(SOURCE_DIR)/game/shared/cstrike/weapon_m3.cpp \
+	$(SOURCE_DIR)/game/shared/cstrike/weapon_m4a1.cpp \
+	$(SOURCE_DIR)/game/shared/cstrike/weapon_mac10.cpp \
+	$(SOURCE_DIR)/game/shared/cstrike/weapon_mp5navy.cpp \
+	$(SOURCE_DIR)/game/shared/cstrike/weapon_p228.cpp \
+	$(SOURCE_DIR)/game/shared/cstrike/weapon_p90.cpp \
+	$(SOURCE_DIR)/game/shared/cstrike/weapon_scout.cpp \
+	$(SOURCE_DIR)/game/shared/cstrike/weapon_sg550.cpp \
+	$(SOURCE_DIR)/game/shared/cstrike/weapon_sg552.cpp \
+	$(SOURCE_DIR)/game/shared/cstrike/weapon_smokegrenade.cpp \
+	$(SOURCE_DIR)/game/shared/cstrike/weapon_tmp.cpp \
+	$(SOURCE_DIR)/game/shared/cstrike/weapon_ump45.cpp \
+	$(SOURCE_DIR)/game/shared/cstrike/weapon_usp.cpp \
+	$(SOURCE_DIR)/game/shared/cstrike/weapon_xm1014.cpp \
+	$(SOURCE_DIR)/game/shared/death_pose.cpp \
+	$(SOURCE_DIR)/game/shared/decals.cpp \
+	$(SOURCE_DIR)/game/shared/effect_dispatch_data.cpp \
+	$(SOURCE_DIR)/game/shared/ehandle.cpp \
+	$(SOURCE_DIR)/game/shared/entitylist_base.cpp \
+	$(SOURCE_DIR)/game/shared/EntityParticleTrail_Shared.cpp \
+	$(SOURCE_DIR)/game/shared/env_detail_controller.cpp \
+	$(SOURCE_DIR)/game/shared/env_wind_shared.cpp \
+	$(SOURCE_DIR)/game/shared/eventlist.cpp \
+	$(SOURCE_DIR)/game/shared/func_ladder.cpp \
+	$(SOURCE_DIR)/game/shared/gamemovement.cpp \
+	$(SOURCE_DIR)/game/shared/gamerules.cpp \
+	$(SOURCE_DIR)/game/shared/gamerules_register.cpp \
+	$(SOURCE_DIR)/game/shared/gamestringpool.cpp \
+	$(SOURCE_DIR)/game/shared/gamevars_shared.cpp \
+	$(SOURCE_DIR)/game/shared/hl2/survival_gamerules.cpp \
+	$(SOURCE_DIR)/game/shared/igamesystem.cpp \
+	$(SOURCE_DIR)/game/shared/interval.cpp \
+	$(SOURCE_DIR)/game/shared/mapentities_shared.cpp \
+	$(SOURCE_DIR)/game/shared/movevars_shared.cpp \
+	$(SOURCE_DIR)/game/shared/multiplay_gamerules.cpp \
+	$(SOURCE_DIR)/game/shared/obstacle_pushaway.cpp \
+	$(SOURCE_DIR)/game/shared/physics_main_shared.cpp \
+	$(SOURCE_DIR)/game/shared/point_posecontroller.cpp \
+	$(SOURCE_DIR)/game/shared/physics_saverestore.cpp \
+	$(SOURCE_DIR)/game/shared/physics_shared.cpp \
+	$(SOURCE_DIR)/game/shared/precache_register.cpp \
+	$(SOURCE_DIR)/game/shared/predictableid.cpp \
+	$(SOURCE_DIR)/game/shared/predicted_viewmodel.cpp \
+	$(SOURCE_DIR)/game/shared/predictioncopy.cpp \
+	$(SOURCE_DIR)/game/shared/props_shared.cpp \
+	$(SOURCE_DIR)/game/shared/ragdoll_shared.cpp \
+	$(SOURCE_DIR)/game/shared/rope_helpers.cpp \
+	$(SOURCE_DIR)/game/shared/saverestore.cpp \
+	$(SOURCE_DIR)/game/shared/sceneentity_shared.cpp \
+	$(SOURCE_DIR)/game/shared/sequence_Transitioner.cpp \
+	$(SOURCE_DIR)/game/shared/sheetsimulator.cpp \
+	$(SOURCE_DIR)/game/shared/singleplay_gamerules.cpp \
+	$(SOURCE_DIR)/game/shared/SoundEmitterSystem.cpp \
+	$(SOURCE_DIR)/game/shared/soundenvelope.cpp \
+	$(SOURCE_DIR)/game/shared/Sprite.cpp \
+	$(SOURCE_DIR)/game/shared/SpriteTrail.cpp \
+	$(SOURCE_DIR)/game/shared/studio_shared.cpp \
+	$(SOURCE_DIR)/game/shared/takedamageinfo.cpp \
+	$(SOURCE_DIR)/game/shared/test_ehandle.cpp \
+	$(SOURCE_DIR)/game/shared/usercmd.cpp \
+	$(SOURCE_DIR)/game/shared/usermessages.cpp \
+	$(SOURCE_DIR)/game/shared/util_shared.cpp \
+	$(SOURCE_DIR)/game/shared/voice_banmgr.cpp \
+	$(SOURCE_DIR)/game/shared/voice_status.cpp \
+	$(SOURCE_DIR)/game/shared/weapon_parse.cpp \
+	$(SOURCE_DIR)/game/client/alphamaterialproxy.cpp \
+	$(SOURCE_DIR)/game/client/animatedentitytextureproxy.cpp \
+	$(SOURCE_DIR)/game/client/animatedoffsettextureproxy.cpp \
+	$(SOURCE_DIR)/game/client/animatedtextureproxy.cpp \
+	$(SOURCE_DIR)/game/client/baseanimatedtextureproxy.cpp \
+	$(SOURCE_DIR)/game/client/beamdraw.cpp \
+	$(SOURCE_DIR)/game/client/bone_merge_cache.cpp \
+	$(SOURCE_DIR)/game/client/camomaterialproxy.cpp \
+	$(SOURCE_DIR)/game/client/cdll_bounded_cvars.cpp \
+	$(SOURCE_DIR)/game/client/cdll_client_int.cpp \
+	$(SOURCE_DIR)/game/client/cdll_util.cpp \
+	$(SOURCE_DIR)/game/client/classmap.cpp \
+	$(SOURCE_DIR)/game/client/clienteffectprecachesystem.cpp \
+	$(SOURCE_DIR)/game/client/cliententitylist.cpp \
+	$(SOURCE_DIR)/game/client/clientleafsystem.cpp \
+	$(SOURCE_DIR)/game/client/clientmode_shared.cpp \
+	$(SOURCE_DIR)/game/client/clientshadowmgr.cpp \
+	$(SOURCE_DIR)/game/client/clientsideeffects.cpp \
+	$(SOURCE_DIR)/game/client/clientsideeffects_test.cpp \
+	$(SOURCE_DIR)/game/client/client_factorylist.cpp \
+	$(SOURCE_DIR)/game/client/client_thinklist.cpp \
+	$(SOURCE_DIR)/game/client/cl_mat_stub.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/buy_presets/buy_preset.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/buy_presets/buy_presets.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/buy_presets/buy_preset_debug.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/buy_presets/buy_preset_weapon_info.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/clientmode_csnormal.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/cs_hud_ammo.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/cs_hud_chat.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/cs_hud_damageindicator.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/cs_hud_health.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/cs_hud_scope.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/cs_hud_target_id.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/cs_hud_weaponselection.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/cs_in_main.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/cs_prediction.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/cs_view_scene.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/c_csrootpanel.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/c_cs_hostage.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/c_cs_player.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/c_cs_playerresource.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/c_cs_team.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/c_plantedc4.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/c_te_radioicon.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/c_te_shotgun_shot.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/fx_cs_blood.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/fx_cs_impacts.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/fx_cs_knifeslash.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/fx_cs_muzzleflash.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/fx_cs_weaponfx.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/hud_account.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/hud_armor.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/hud_c4.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/hud_deathnotice.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/hud_defuser.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/hud_flashbang.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/hud_hostagerescue.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/hud_progressbar.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/hud_radar.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/hud_roundtimer.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/hud_scenarioicon.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/hud_shopping_cart.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/radio_status.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/VGUI/backgroundpanel.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/VGUI/buypreset_imageinfo.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/VGUI/buypreset_listbox.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/VGUI/buypreset_panel.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/VGUI/career_box.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/VGUI/career_button.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/VGUI/counterstrikeviewport.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/VGUI/cstrikebuyequipmenu.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/VGUI/cstrikebuymenu.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/VGUI/cstrikeclassmenu.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/VGUI/cstrikeclientscoreboard.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/VGUI/cstrikespectatorgui.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/VGUI/cstriketeammenu.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/VGUI/cstriketextwindow.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/vgui_c4panel.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/vgui_rootpanel_cs.cpp \
+	$(SOURCE_DIR)/game/client/cstrike/vgui_viewc4panel.cpp \
+	$(SOURCE_DIR)/game/client/c_ai_basehumanoid.cpp \
+	$(SOURCE_DIR)/game/client/c_ai_basenpc.cpp \
+	$(SOURCE_DIR)/game/client/c_baseanimating.cpp \
+	$(SOURCE_DIR)/game/client/c_baseanimatingoverlay.cpp \
+	$(SOURCE_DIR)/game/client/c_basecombatcharacter.cpp \
+	$(SOURCE_DIR)/game/client/c_basecombatweapon.cpp \
+	$(SOURCE_DIR)/game/client/c_basedoor.cpp \
+	$(SOURCE_DIR)/game/client/c_baseentity.cpp \
+	$(SOURCE_DIR)/game/client/c_baseflex.cpp \
+	$(SOURCE_DIR)/game/client/c_baseplayer.cpp \
+	$(SOURCE_DIR)/game/client/c_basetempentity.cpp \
+	$(SOURCE_DIR)/game/client/c_baseviewmodel.cpp \
+	$(SOURCE_DIR)/game/client/c_breakableprop.cpp \
+	$(SOURCE_DIR)/game/client/c_colorcorrection.cpp \
+	$(SOURCE_DIR)/game/client/c_colorcorrectionvolume.cpp \
+	$(SOURCE_DIR)/game/client/c_dynamiclight.cpp \
+	$(SOURCE_DIR)/game/client/c_effects.cpp \
+	$(SOURCE_DIR)/game/client/c_entitydissolve.cpp \
+	$(SOURCE_DIR)/game/client/c_entityparticletrail.cpp \
+	$(SOURCE_DIR)/game/client/c_env_particlescript.cpp \
+	$(SOURCE_DIR)/game/client/c_env_projectedtexture.cpp \
+	$(SOURCE_DIR)/game/client/c_env_screenoverlay.cpp \
+	$(SOURCE_DIR)/game/client/c_env_tonemap_controller.cpp \
+	$(SOURCE_DIR)/game/client/c_fire_smoke.cpp \
+	$(SOURCE_DIR)/game/client/c_fish.cpp \
+	$(SOURCE_DIR)/game/client/c_func_areaportalwindow.cpp \
+	$(SOURCE_DIR)/game/client/c_func_conveyor.cpp \
+	$(SOURCE_DIR)/game/client/c_func_dust.cpp \
+	$(SOURCE_DIR)/game/client/c_func_lod.cpp \
+	$(SOURCE_DIR)/game/client/c_func_occluder.cpp \
+	$(SOURCE_DIR)/game/client/c_func_smokevolume.cpp \
+	$(SOURCE_DIR)/game/client/c_func_tracktrain.cpp \
+	$(SOURCE_DIR)/game/client/c_gib.cpp \
+	$(SOURCE_DIR)/game/client/c_hairball.cpp \
+	$(SOURCE_DIR)/game/client/c_impact_effects.cpp \
+	$(SOURCE_DIR)/game/client/c_lightglow.cpp \
+	$(SOURCE_DIR)/game/client/c_materialmodifycontrol.cpp \
+	$(SOURCE_DIR)/game/client/c_movie_explosion.cpp \
+	$(SOURCE_DIR)/game/client/c_particle_fire.cpp \
+	$(SOURCE_DIR)/game/client/c_particle_smokegrenade.cpp \
+	$(SOURCE_DIR)/game/client/c_physbox.cpp \
+	$(SOURCE_DIR)/game/client/c_physicsprop.cpp \
+	$(SOURCE_DIR)/game/client/c_physmagnet.cpp \
+	$(SOURCE_DIR)/game/client/c_pixel_visibility.cpp \
+	$(SOURCE_DIR)/game/client/c_plasma.cpp \
+	$(SOURCE_DIR)/game/client/c_playerresource.cpp \
+	$(SOURCE_DIR)/game/client/c_point_camera.cpp \
+	$(SOURCE_DIR)/game/client/c_point_commentary_node.cpp \
+	$(SOURCE_DIR)/game/client/c_props.cpp \
+	$(SOURCE_DIR)/game/client/c_prop_vehicle.cpp \
+	$(SOURCE_DIR)/game/client/c_ragdoll_manager.cpp \
+	$(SOURCE_DIR)/game/client/c_recipientfilter.cpp \
+	$(SOURCE_DIR)/game/client/c_rope.cpp \
+	$(SOURCE_DIR)/game/client/c_rumble.cpp \
+	$(SOURCE_DIR)/game/client/c_sceneentity.cpp \
+	$(SOURCE_DIR)/game/client/c_shadowcontrol.cpp \
+	$(SOURCE_DIR)/game/client/c_smokestack.cpp \
+	$(SOURCE_DIR)/game/client/c_smoke_trail.cpp \
+	$(SOURCE_DIR)/game/client/c_soundscape.cpp \
+	$(SOURCE_DIR)/game/client/c_spotlight_end.cpp \
+	$(SOURCE_DIR)/game/client/c_sprite.cpp \
+	$(SOURCE_DIR)/game/client/c_steamjet.cpp \
+	$(SOURCE_DIR)/game/client/c_stickybolt.cpp \
+	$(SOURCE_DIR)/game/client/c_sun.cpp \
+	$(SOURCE_DIR)/game/client/c_te.cpp \
+	$(SOURCE_DIR)/game/client/c_team.cpp \
+	$(SOURCE_DIR)/game/client/c_tesla.cpp \
+	$(SOURCE_DIR)/game/client/c_testtraceline.cpp \
+	$(SOURCE_DIR)/game/client/c_test_proxytoggle.cpp \
+	$(SOURCE_DIR)/game/client/c_te_armorricochet.cpp \
+	$(SOURCE_DIR)/game/client/c_te_basebeam.cpp \
+	$(SOURCE_DIR)/game/client/c_te_beamentpoint.cpp \
+	$(SOURCE_DIR)/game/client/c_te_beaments.cpp \
+	$(SOURCE_DIR)/game/client/c_te_beamfollow.cpp \
+	$(SOURCE_DIR)/game/client/c_te_beamlaser.cpp \
+	$(SOURCE_DIR)/game/client/c_te_beampoints.cpp \
+	$(SOURCE_DIR)/game/client/c_te_beamring.cpp \
+	$(SOURCE_DIR)/game/client/c_te_beamringpoint.cpp \
+	$(SOURCE_DIR)/game/client/c_te_beamspline.cpp \
+	$(SOURCE_DIR)/game/client/c_te_bloodsprite.cpp \
+	$(SOURCE_DIR)/game/client/c_te_bloodstream.cpp \
+	$(SOURCE_DIR)/game/client/c_te_breakmodel.cpp \
+	$(SOURCE_DIR)/game/client/c_te_bspdecal.cpp \
+	$(SOURCE_DIR)/game/client/c_te_bubbles.cpp \
+	$(SOURCE_DIR)/game/client/c_te_bubbletrail.cpp \
+	$(SOURCE_DIR)/game/client/c_te_decal.cpp \
+	$(SOURCE_DIR)/game/client/c_te_dynamiclight.cpp \
+	$(SOURCE_DIR)/game/client/c_te_effect_dispatch.cpp \
+	$(SOURCE_DIR)/game/client/c_te_energysplash.cpp \
+	$(SOURCE_DIR)/game/client/c_te_explosion.cpp \
+	$(SOURCE_DIR)/game/client/c_te_fizz.cpp \
+	$(SOURCE_DIR)/game/client/c_te_footprint.cpp \
+	$(SOURCE_DIR)/game/client/c_te_glassshatter.cpp \
+	$(SOURCE_DIR)/game/client/c_te_glowsprite.cpp \
+	$(SOURCE_DIR)/game/client/c_te_impact.cpp \
+	$(SOURCE_DIR)/game/client/c_te_killplayerattachments.cpp \
+	$(SOURCE_DIR)/game/client/c_te_largefunnel.cpp \
+	$(SOURCE_DIR)/game/client/c_te_legacytempents.cpp \
+	$(SOURCE_DIR)/game/client/c_te_muzzleflash.cpp \
+	$(SOURCE_DIR)/game/client/c_te_particlesystem.cpp \
+	$(SOURCE_DIR)/game/client/c_te_physicsprop.cpp \
+	$(SOURCE_DIR)/game/client/c_te_playerdecal.cpp \
+	$(SOURCE_DIR)/game/client/c_te_projecteddecal.cpp \
+	$(SOURCE_DIR)/game/client/c_te_showline.cpp \
+	$(SOURCE_DIR)/game/client/c_te_smoke.cpp \
+	$(SOURCE_DIR)/game/client/c_te_sparks.cpp \
+	$(SOURCE_DIR)/game/client/c_te_sprite.cpp \
+	$(SOURCE_DIR)/game/client/c_te_spritespray.cpp \
+	$(SOURCE_DIR)/game/client/c_te_worlddecal.cpp \
+	$(SOURCE_DIR)/game/client/c_tracer.cpp \
+	$(SOURCE_DIR)/game/client/c_user_message_register.cpp \
+	$(SOURCE_DIR)/game/client/c_vehicle_choreo_generic.cpp \
+	$(SOURCE_DIR)/game/client/c_vehicle_jeep.cpp \
+	$(SOURCE_DIR)/game/client/c_vguiscreen.cpp \
+	$(SOURCE_DIR)/game/client/c_world.cpp \
+	$(SOURCE_DIR)/game/client/detailobjectsystem.cpp \
+	$(SOURCE_DIR)/game/client/dummyproxy.cpp \
+	$(SOURCE_DIR)/game/client/effectsclient.cpp \
+	$(SOURCE_DIR)/game/client/entity_client_tools.cpp \
+	$(SOURCE_DIR)/game/client/episodic/c_prop_coreball.cpp \
+	$(SOURCE_DIR)/game/client/episodic/episodic_screenspaceeffects.cpp \
+	$(SOURCE_DIR)/game/client/flashlighteffect.cpp \
+	$(SOURCE_DIR)/game/client/functionproxy.cpp \
+	$(SOURCE_DIR)/game/client/fx.cpp \
+	$(SOURCE_DIR)/game/client/fx_blood.cpp \
+	$(SOURCE_DIR)/game/client/fx_cube.cpp \
+	$(SOURCE_DIR)/game/client/fx_discreetline.cpp \
+	$(SOURCE_DIR)/game/client/fx_envelope.cpp \
+	$(SOURCE_DIR)/game/client/fx_explosion.cpp \
+	$(SOURCE_DIR)/game/client/fx_fleck.cpp \
+	$(SOURCE_DIR)/game/client/fx_impact.cpp \
+	$(SOURCE_DIR)/game/client/fx_interpvalue.cpp \
+	$(SOURCE_DIR)/game/client/fx_line.cpp \
+	$(SOURCE_DIR)/game/client/fx_quad.cpp \
+	$(SOURCE_DIR)/game/client/fx_shelleject.cpp \
+	$(SOURCE_DIR)/game/client/fx_sparks.cpp \
+	$(SOURCE_DIR)/game/client/fx_staticline.cpp \
+	$(SOURCE_DIR)/game/client/fx_tracer.cpp \
+	$(SOURCE_DIR)/game/client/fx_trail.cpp \
+	$(SOURCE_DIR)/game/client/fx_water.cpp \
+	$(SOURCE_DIR)/game/client/gametrace_client.cpp \
+	$(SOURCE_DIR)/game/client/game_controls/baseviewport.cpp \
+	$(SOURCE_DIR)/game/client/game_controls/buymenu.cpp \
+	$(SOURCE_DIR)/game/client/game_controls/buysubmenu.cpp \
+	$(SOURCE_DIR)/game/client/game_controls/classmenu.cpp \
+	$(SOURCE_DIR)/game/client/game_controls/clientscoreboarddialog.cpp \
+	$(SOURCE_DIR)/game/client/game_controls/commandmenu.cpp \
+	$(SOURCE_DIR)/game/client/game_controls/mapoverview.cpp \
+	$(SOURCE_DIR)/game/client/game_controls/navprogress.cpp \
+	$(SOURCE_DIR)/game/client/game_controls/spectatorgui.cpp \
+	$(SOURCE_DIR)/game/client/game_controls/teammenu.cpp \
+	$(SOURCE_DIR)/game/client/game_controls/vguitextwindow.cpp \
+	$(SOURCE_DIR)/game/client/geiger.cpp \
+	$(SOURCE_DIR)/game/client/glow_overlay.cpp \
+	$(SOURCE_DIR)/game/client/history_resource.cpp \
+	$(SOURCE_DIR)/game/client/hl2mp/c_te_hl2mp_shotgun_shot.cpp \
+	$(SOURCE_DIR)/game/client/hl2_hud/c_func_monitor.cpp \
+	$(SOURCE_DIR)/game/client/hl2_hud/c_waterbullet.cpp \
+	$(SOURCE_DIR)/game/client/hl2_hud/c_waterlodcontrol.cpp \
+	$(SOURCE_DIR)/game/client/hltvcamera.cpp \
+	$(SOURCE_DIR)/game/client/hud.cpp \
+	$(SOURCE_DIR)/game/client/hud_animationinfo.cpp \
+	$(SOURCE_DIR)/game/client/hud_basechat.cpp \
+	$(SOURCE_DIR)/game/client/hud_basetimer.cpp \
+	$(SOURCE_DIR)/game/client/hud_base_account.cpp \
+	$(SOURCE_DIR)/game/client/hud_bitmapnumericdisplay.cpp \
+	$(SOURCE_DIR)/game/client/hud_closecaption.cpp \
+	$(SOURCE_DIR)/game/client/hud_crosshair.cpp \
+	$(SOURCE_DIR)/game/client/hud_element_helper.cpp \
+	$(SOURCE_DIR)/game/client/hud_hintdisplay.cpp \
+	$(SOURCE_DIR)/game/client/hud_msg.cpp \
+	$(SOURCE_DIR)/game/client/hud_numericdisplay.cpp \
+	$(SOURCE_DIR)/game/client/hud_pdump.cpp \
+	$(SOURCE_DIR)/game/client/hud_redraw.cpp \
+	$(SOURCE_DIR)/game/client/hud_vehicle.cpp \
+	$(SOURCE_DIR)/game/client/hud_voicestatus.cpp \
+	$(SOURCE_DIR)/game/client/hud_weapon.cpp \
+	$(SOURCE_DIR)/game/client/initializer.cpp \
+	$(SOURCE_DIR)/game/client/interpolatedvar.cpp \
+	$(SOURCE_DIR)/game/client/in_camera.cpp \
+	$(SOURCE_DIR)/game/client/in_joystick.cpp \
+	$(SOURCE_DIR)/game/client/in_main.cpp \
+	$(SOURCE_DIR)/game/client/in_mouse.cpp \
+	$(SOURCE_DIR)/game/client/lampbeamproxy.cpp \
+	$(SOURCE_DIR)/game/client/lamphaloproxy.cpp \
+	$(SOURCE_DIR)/game/client/mathproxy.cpp \
+	$(SOURCE_DIR)/game/client/matrixproxy.cpp \
+	$(SOURCE_DIR)/game/client/menu.cpp \
+	$(SOURCE_DIR)/game/client/message.cpp \
+	$(SOURCE_DIR)/game/client/movehelper_client.cpp \
+	$(SOURCE_DIR)/game/client/mp3player.cpp \
+	$(SOURCE_DIR)/game/client/panelmetaclassmgr.cpp \
+	$(SOURCE_DIR)/game/client/particlemgr.cpp \
+	$(SOURCE_DIR)/game/client/particlesphererenderer.cpp \
+	$(SOURCE_DIR)/game/client/particles_attractor.cpp \
+	$(SOURCE_DIR)/game/client/particles_ez.cpp \
+	$(SOURCE_DIR)/game/client/particles_localspace.cpp \
+	$(SOURCE_DIR)/game/client/particles_simple.cpp \
+	$(SOURCE_DIR)/game/client/particle_collision.cpp \
+	$(SOURCE_DIR)/game/client/particle_litsmokeemitter.cpp \
+	$(SOURCE_DIR)/game/client/particle_proxies.cpp \
+	$(SOURCE_DIR)/game/client/particle_simple3d.cpp \
+	$(SOURCE_DIR)/game/client/perfvisualbenchmark.cpp \
+	$(SOURCE_DIR)/game/client/physics.cpp \
+	$(SOURCE_DIR)/game/client/physics_main_client.cpp \
+	$(SOURCE_DIR)/game/client/physpropclientside.cpp \
+	$(SOURCE_DIR)/game/client/playerandobjectenumerator.cpp \
+	$(SOURCE_DIR)/game/client/prediction.cpp \
+	$(SOURCE_DIR)/game/client/proxyentity.cpp \
+	$(SOURCE_DIR)/game/client/proxyhealth.cpp \
+	$(SOURCE_DIR)/game/client/proxyplayer.cpp \
+	$(SOURCE_DIR)/game/client/proxypupil.cpp \
+	$(SOURCE_DIR)/game/client/ragdoll.cpp \
+	$(SOURCE_DIR)/game/client/recvproxy.cpp \
+	$(SOURCE_DIR)/game/client/rendertexture.cpp \
+	$(SOURCE_DIR)/game/client/screenspaceeffects.cpp \
+	$(SOURCE_DIR)/game/client/simple_keys.cpp \
+	$(SOURCE_DIR)/game/client/smoke_fog_overlay.cpp \
+	$(SOURCE_DIR)/game/client/splinepatch.cpp \
+	$(SOURCE_DIR)/game/client/spritemodel.cpp \
+	$(SOURCE_DIR)/game/client/stdafx.cpp \
+	$(SOURCE_DIR)/game/client/texturescrollmaterialproxy.cpp \
+	$(SOURCE_DIR)/game/client/text_message.cpp \
+	$(SOURCE_DIR)/game/client/timematerialproxy.cpp \
+	$(SOURCE_DIR)/game/client/toggletextureproxy.cpp \
+	$(SOURCE_DIR)/game/client/toolframework_client.cpp \
+	$(SOURCE_DIR)/game/client/train.cpp \
+	$(SOURCE_DIR)/game/client/vgui_basepanel.cpp \
+	$(SOURCE_DIR)/game/client/vgui_bitmapbutton.cpp \
+	$(SOURCE_DIR)/game/client/vgui_bitmapimage.cpp \
+	$(SOURCE_DIR)/game/client/vgui_bitmappanel.cpp \
+	$(SOURCE_DIR)/game/client/vgui_centerstringpanel.cpp \
+	$(SOURCE_DIR)/game/client/vgui_consolepanel.cpp \
+	$(SOURCE_DIR)/game/client/vgui_debugoverlaypanel.cpp \
+	$(SOURCE_DIR)/game/client/vgui_fpspanel.cpp \
+	$(SOURCE_DIR)/game/client/vgui_game_viewport.cpp \
+	$(SOURCE_DIR)/game/client/vgui_grid.cpp \
+	$(SOURCE_DIR)/game/client/vgui_int.cpp \
+	$(SOURCE_DIR)/game/client/vgui_loadingdiscpanel.cpp \
+	$(SOURCE_DIR)/game/client/vgui_messagechars.cpp \
+	$(SOURCE_DIR)/game/client/vgui_netgraphpanel.cpp \
+	$(SOURCE_DIR)/game/client/vgui_textmessagepanel.cpp \
+	$(SOURCE_DIR)/game/client/view.cpp \
+	$(SOURCE_DIR)/game/client/viewconeimage.cpp \
+	$(SOURCE_DIR)/game/client/view_beams.cpp \
+	$(SOURCE_DIR)/game/client/view_effects.cpp \
+	$(SOURCE_DIR)/game/client/view_scene.cpp \
+	$(SOURCE_DIR)/game/client/warp_overlay.cpp \
+	$(SOURCE_DIR)/game/client/waterlodmaterialproxy.cpp \
+	$(SOURCE_DIR)/game/client/weapons_resource.cpp \
+	$(SOURCE_DIR)/game/client/weapon_selection.cpp \
+	$(SOURCE_DIR)/game/client/worlddimsproxy.cpp
+
+OBJS=$(patsubst $(SOURCE_DIR)/%.cpp,$(OBJ_ROOT)/%.o,$(CLIENT_SRCS))
+
+.PHONY: all clean
+
+all: $(NAME)_$(ARCH).$(SHLIBEXT)
+
+$(NAME)_$(ARCH).$(SHLIBEXT): $(OBJS)
+	$(DO_LINK)
+
+$(OBJ_ROOT)/%.o: $(SOURCE_DIR)/%.cpp
+	@mkdir -p $(dir $@)
+	$(DO_CC)
+
+clean:
+	rm -rf $(OBJ_ROOT) $(NAME)_$(ARCH).$(SHLIBEXT) $(NAME)_$(ARCH).$(SHLIBEXT)_map.txt
+
+-include $(OBJS:.o=.d)

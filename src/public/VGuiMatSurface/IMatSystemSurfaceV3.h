@@ -20,7 +20,7 @@
 
 class VMatrix;
 #include <vgui/VGUI.h>
-#include "vgui/isurfacev28.h"
+#include "vgui/ISurfaceV28.h"
 
 namespace MatSystemSurfaceV3
 {

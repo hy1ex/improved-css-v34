@@ -12,11 +12,11 @@
 
 #include "datamodel/idmattribute.h"
 #include "tier1/utlvector.h"
-#include "color.h"
-#include "vector2D.h"
+#include "Color.h"
+#include "vector2d.h"
 #include "vector.h"
-#include "vector4D.h"
-#include "VMatrix.h"
+#include "vector4d.h"
+#include "vmatrix.h"
 
 //-----------------------------------------------------------------------------
 // Helper template for external attributes

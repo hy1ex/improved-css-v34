@@ -10,7 +10,7 @@
 #pragma once
 #endif
 
-#include "tier1/UtlVector.h"
+#include "tier1/utlvector.h"
 
 // more flexible than default pointers to members code required for casting member function pointers
 #pragma pointers_to_members( full_generality, virtual_inheritance )
@@ -163,7 +163,7 @@ struct KeyBindingMap_t
 			if ( !bAdded ) \
 			{ \
 				bAdded = true; \
-				KB_AddToMap( #name, keycode, modifiers, (vgui::MessageFunc_t)&ThisClass::##function, help, doc, passive ); \
+				KB_AddToMap( #name, keycode, modifiers, (vgui::MessageFunc_t)&ThisClass::function, help, doc, passive ); \
 			}											\
 		}												\
 		PanelKBMapFunc_##name()							\

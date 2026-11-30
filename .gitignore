@@ -17,6 +17,9 @@ server.so
 server.so.dbg
 server_i486.so
 server_i486.so_map.txt
+client_i486.so
+client_i486.so_map.txt
+
 server_srv.so
 server_srv.so.dbg
 
@@ -67,3 +70,9 @@ bld/
 [Oo]bj/
 [Ll]og/
 [Ll]ogs/
+
+# The rules above are for build output; these are real sources in the imported
+# SDK trees (utils/mxtk is a Windows-only toolkit, smdlexp ships a .mak).
+!src/utils/mxtk/src/win32/
+!src/utils/mxtk/src/win32/**
+!src/utils/smdlexp/smdlexp.mak

@@ -12,7 +12,7 @@ class CUtlMsgBuffer;
 class CServerSession;
 
 #include "interface.h"
-#include "Friends/AddOns/AddOnTypes.h"
+#include "Friends/addons/AddOnTypes.h"
 
 class IFriendsNET : public IBaseInterface
 {

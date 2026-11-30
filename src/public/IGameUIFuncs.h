@@ -11,7 +11,7 @@
 #pragma once
 #endif
 
-#include "vgui/keycode.h"
+#include "vgui/KeyCode.h"
 
 abstract_class IGameUIFuncs
 {

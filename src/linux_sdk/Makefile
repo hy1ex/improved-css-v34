@@ -4,6 +4,8 @@
 # Targets:
 #   make              build server_i486.so from the game sources
 #   make -j8          the same, in parallel (recommended)
+#   make client       build client_i486.so from game/client
+#   make added        compile the imported trees (vgui2, materialsystem, ...)
 #   make libs         rebuild the tier1/mathlib/choreoobjects archives
 #   make clean        delete all objects, the map file and the binaries
 #
@@ -72,8 +74,11 @@ MAKE_SERVER_CSTRIKE=Makefile.server_cstrike
 MAKE_TIER1=Makefile.tier1
 MAKE_MATH=Makefile.mathlib
 MAKE_CHOREO=Makefile.choreoobjects
+MAKE_CLIENT=Makefile.client_cstrike
+MAKE_ADDED=Makefile.tree_common
 
-.PHONY: all server_cstrike libs tier1 mathlib choreoobjects clean
+.PHONY: all server_cstrike client libs tier1 mathlib choreoobjects added \
+	vgui2 materialsystem utils launcher launcher_main appframework clean
 
 all: server_cstrike
 
@@ -86,6 +91,11 @@ server_cstrike:
 # or game/shared (choreo) sources, or when switching toolchains.
 libs: tier1 mathlib choreoobjects
 
+# The client DLL (game/client plus the shared TUs its project lists).
+client:
+	$(MAKE) -f $(MAKE_CLIENT) CC=$(CC) CPLUS=$(CPLUS) CLINK=$(CLINK) ARCH=$(ARCH) \
+		SHLIBEXT=$(SHLIBEXT) SHLIBLDFLAGS=$(SHLIBLDFLAGS)
+
 tier1:
 	$(MAKE) -f $(MAKE_TIER1) $(BASE_DEFINES)
 
@@ -95,8 +105,30 @@ mathlib:
 choreoobjects:
 	$(MAKE) -f $(MAKE_CHOREO) $(BASE_DEFINES)
 
+# The imported trees that ship no makefile of their own. Their rules live in
+# Makefile.tree_common; each of these targets compiles that tree's sources to
+# objects under obj/<tree>_$(ARCH)/.
+added: vgui2 materialsystem utils launcher launcher_main appframework
+
+vgui2:
+	$(MAKE) -f Makefile.vgui2
+materialsystem:
+	$(MAKE) -f Makefile.materialsystem
+utils:
+	$(MAKE) -f Makefile.utils
+launcher:
+	$(MAKE) -f Makefile.launcher
+launcher_main:
+	$(MAKE) -f Makefile.launcher_main
+appframework:
+	$(MAKE) -f Makefile.appframework
+
 clean:
 	$(MAKE) -f $(MAKE_SERVER_CSTRIKE) $(BASE_DEFINES) clean
+	$(MAKE) -f $(MAKE_CLIENT) clean
+	@for t in vgui2 materialsystem utils launcher launcher_main appframework; do \
+		$(MAKE) -f Makefile.$$t clean; \
+	done
 	$(MAKE) -f $(MAKE_TIER1) $(BASE_DEFINES) clean
 	$(MAKE) -f $(MAKE_MATH) $(BASE_DEFINES) clean
 	$(MAKE) -f $(MAKE_CHOREO) $(BASE_DEFINES) clean

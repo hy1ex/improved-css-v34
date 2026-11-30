@@ -13,13 +13,17 @@
 #endif
 
 #include <vgui/VGUI.h>
+#include <vgui/MouseCode.h>
+#include <vgui/KeyCode.h>
 #include "interface.h"
 
 namespace vgui
 {
 
+#ifdef _MSC_VER
 enum MouseCode;
 enum KeyCode;
+#endif
 class Cursor;
 typedef unsigned long HCursor;
 

@@ -39,9 +39,9 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
-#include "ChunkFile.h"
-#include "Vector.h"
-#include "Vector4D.h"
+#include "chunkfile.h"
+#include "vector.h"
+#include "vector4d.h"
 #include "vstdlib/strtools.h"
 
 // memdbgon must be the last include file in a .cpp file!!!

@@ -9,12 +9,12 @@
 #ifdef CLIENT_DLL
 	#include "c_hl2mp_player.h"
 	#include "vcollide_parse.h"
-	#include "engine/IVDebugOverlay.h"
+	#include "engine/ivdebugoverlay.h"
 	#include "iviewrender_beams.h"
 	#include "beamdraw.h"
 	#include "c_te_effect_dispatch.h"
 	#include "model_types.h"
-	#include "ClientEffectPrecacheSystem.h"
+	#include "clienteffectprecachesystem.h"
 	#include "fx_interpvalue.h"
 #else
 	#include "hl2mp_player.h"

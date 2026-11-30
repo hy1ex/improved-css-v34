@@ -25,6 +25,12 @@ enum PoseController_FModType_t
 //-----------------------------------------------------------------------------
 // SERVER CLASS
 //-----------------------------------------------------------------------------
+// CPoseController is a server entity: it walks the entity list (gEntList) and
+// receives inputdata_t/variant_t, none of which exist in the client tree. This
+// tree has no client counterpart class for it, so the whole declaration is
+// server only.
+
+#if defined( GAME_DLL )
 
 #include "baseentity.h"
 
@@ -91,3 +97,5 @@ private:
 	CNetworkVar( float, m_fFModRate );
 	CNetworkVar( float, m_fFModAmplitude );
 };
+
+#endif // GAME_DLL

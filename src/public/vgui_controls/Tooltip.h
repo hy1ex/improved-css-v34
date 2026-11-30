@@ -14,7 +14,7 @@
 
 #include <vgui/VGUI.h>
 #include <vgui_controls/Controls.h>
-#include <UtlVector.h>
+#include <utlvector.h>
 
 namespace vgui
 {

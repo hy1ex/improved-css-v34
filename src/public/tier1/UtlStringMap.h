@@ -10,7 +10,7 @@
 #pragma once
 #endif
 
-#include "UtlSymbol.h"
+#include "utlsymbol.h"
 
 template <class T>
 class CUtlStringMap

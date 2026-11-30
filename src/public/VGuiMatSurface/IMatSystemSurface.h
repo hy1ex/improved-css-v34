@@ -15,7 +15,7 @@
 
 
 #include <vgui/VGUI.h>
-#include "vgui/isurface.h"
+#include "vgui/ISurface.h"
 
 
 //-----------------------------------------------------------------------------

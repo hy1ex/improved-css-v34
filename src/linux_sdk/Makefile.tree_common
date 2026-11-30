@@ -1,0 +1,50 @@
+#
+# Shared rules for the Source SDK side trees that ship without a makefile
+# (vgui2, materialsystem, utils, launcher, launcher_main, appframework).
+#
+# A tree makefile sets TREE, TREE_INCLUDES and TREE_DEFINES, then does
+# `include Makefile.tree_common`. Every source is compiled to its own object
+# under obj/<TREE>_<ARCH>/; these trees are libraries and tools that the
+# engine links against, so nothing is linked here.
+#
+# Normally invoked through the umbrella Makefile:  make vgui2
+#
+
+CPLUS ?= i686-unknown-linux-gnu-g++
+ARCH ?= i486
+SOURCE_DIR ?= ..
+BUILD_OBJ_DIR ?= ./obj
+OBJ_ROOT = $(BUILD_OBJ_DIR)/$(TREE)_$(ARCH)
+
+TREE_DEFINES ?=
+TREE_INCLUDES ?=
+
+ARCH_CFLAGS ?= -mtune=i686 -march=prescott -mfpmath=sse -mmmx -msse -msse2 -msse3 -O2
+BASE_CFLAGS ?= -fpermissive -D_LINUX -DNDEBUG -Dstricmp=strcasecmp -D_stricmp=strcasecmp \
+	-D_strnicmp=strncasecmp -Dstrnicmp=strncasecmp -D_vsnprintf=vsnprintf \
+	-D_alloca=alloca -Dstrcmpi=strcasecmp \
+	-D_cdecl= -D__cdecl= -D_stdcall= -D__stdcall= -D_snwprintf=swprintf
+USER_CFLAGS ?=
+DEPFLAGS ?= -MMD -MP
+
+CFLAGS = $(USER_CFLAGS) $(ARCH_CFLAGS) $(BASE_CFLAGS) -pipe
+
+TREE_SRCS := $(shell cd $(SOURCE_DIR)/$(TREE) && { find . -name '*.cpp'; find . -name '*.c'; } | sed 's|^\./||' | sort)
+TREE_OBJS := $(patsubst %.cpp,$(OBJ_ROOT)/%.o,$(TREE_SRCS))
+
+.PHONY: all clean
+
+all: $(TREE_OBJS)
+
+$(OBJ_ROOT)/%.o: $(SOURCE_DIR)/$(TREE)/%.cpp
+	@mkdir -p $(dir $@)
+	$(CPLUS) -w $(TREE_INCLUDES) $(TREE_DEFINES) $(CFLAGS) $(DEPFLAGS) -o $@ -c $<
+
+$(OBJ_ROOT)/%.o: $(SOURCE_DIR)/$(TREE)/%.c
+	@mkdir -p $(dir $@)
+	$(CPLUS) -w $(TREE_INCLUDES) $(TREE_DEFINES) $(CFLAGS) $(DEPFLAGS) -o $@ -c $<
+
+clean:
+	rm -rf $(OBJ_ROOT)
+
+-include $(TREE_OBJS:.o=.d)

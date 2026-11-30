@@ -104,7 +104,7 @@
 #include <windows.h>
 #endif
 #include <time.h>
-#include "zip/xzip.h"
+#include "zip/XZip.h"
 
 
 typedef unsigned char uch;      // unsigned 8-bit value

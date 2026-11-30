@@ -1,0 +1,260 @@
+name: Build added sources
+
+# Compiles the sources imported by the "added" work: game/client (the client
+# DLL) and the imported SDK trees (vgui2, materialsystem, utils, appframework,
+# launcher, launcher_main). It uses the same i386 Debian Etch toolchain
+# (GCC 3.4.6, glibc 2.3.6) as build.yml, and is manual only: nothing here is
+# published or tagged.
+#
+# Target options for a manual run:
+#   client - game/client -> client_i486.so (443 TUs; links today)
+#   trees  - `make added`, i.e. the imported trees (not green yet: see
+#            docs/ENGINE-SOURCE-REPORT.md for the remaining Windows-isms)
+#   all    - client, then trees
+#
+# A failing target fails the job; nothing is downgraded to a warning.
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'What to compile'
+        type: choice
+        default: client
+        options:
+          - client
+          - trees
+          - all
+      jobs:
+        description: 'Parallel compile jobs'
+        required: false
+        default: '4'
+      extra_cflags:
+        description: 'Extra compiler flags for the build (optional, e.g. -g)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Same package set as the Dockerfile and build.yml: keep in sync with both.
+  ETCH_MIRROR: http://archive.debian.org/debian
+  ETCH_DEBS: |
+    pool/main/g/gcc-3.4/gcc-3.4-base_3.4.6-5_i386.deb
+    pool/main/g/gcc-3.4/cpp-3.4_3.4.6-5_i386.deb
+    pool/main/g/gcc-3.4/gcc-3.4_3.4.6-5_i386.deb
+    pool/main/g/gcc-3.4/g++-3.4_3.4.6-5_i386.deb
+    pool/main/g/gcc-3.4/libstdc++6-dev_3.4.6-5_i386.deb
+    pool/main/g/gcc-4.1/gcc-4.1-base_4.1.1-21_i386.deb
+    pool/main/g/gcc-4.1/libgcc1_4.1.1-21_i386.deb
+    pool/main/g/gcc-4.1/libstdc++6_4.1.1-21_i386.deb
+    pool/main/g/gcc-3.3/libstdc++5_3.3.6-15_i386.deb
+    pool/main/b/binutils/binutils_2.17-3+etch1_i386.deb
+    pool/main/g/glibc/libc6_2.3.6.ds1-13etch10+b1_i386.deb
+    pool/main/g/glibc/libc6-dev_2.3.6.ds1-13etch10+b1_i386.deb
+    pool/main/l/linux-kernel-headers/linux-kernel-headers_2.6.18-7_i386.deb
+    pool/main/b/bash/bash_3.1dfsg-8_i386.deb
+    pool/main/m/make-dfsg/make_3.81-2_i386.deb
+    pool/main/c/coreutils/coreutils_5.97-5.3_i386.deb
+    pool/main/s/sed/sed_4.1.5-1_i386.deb
+    pool/main/d/debianutils/debianutils_2.17_i386.deb
+    pool/main/f/findutils/findutils_4.2.28-1etch1_i386.deb
+    pool/main/g/gzip/gzip_1.3.5-15+etch1_i386.deb
+    pool/main/n/ncurses/libncurses5_5.5-5_i386.deb
+    pool/main/a/acl/libacl1_2.2.41-1_i386.deb
+    pool/main/a/attr/libattr1_2.4.32-1_i386.deb
+    pool/main/libs/libselinux/libselinux1_1.32-3_i386.deb
+    pool/main/libs/libsepol/libsepol1_1.14-2_i386.deb
+
+jobs:
+  build:
+    name: Compile ${{ inputs.target }} (GCC 3.4.6)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      ETCH: /opt/etch
+      JOBS: ${{ inputs.jobs || '4' }}
+      EXTRA_CFLAGS: ${{ inputs.extra_cflags }}
+      TARGET: ${{ inputs.target }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Cache Etch packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/etch-debs
+          key: etch-debs-${{ hashFiles('.github/workflows/build-added.yml', 'Dockerfile') }}
+
+      # The same i386 Etch sysroot build.yml assembles: this code base only
+      # compiles with GCC <= 3.4.6 and has to produce 32-bit i386 code.
+      - name: Set up Debian Etch (GCC 3.4.6) chroot
+        run: |
+          set -eu
+          debs="$HOME/.cache/etch-debs"
+          mkdir -p "$debs"
+          for f in $ETCH_DEBS; do
+            out="$debs/$(basename "$f")"
+            if [ -f "$out" ]; then
+              continue
+            fi
+            echo "Downloading $f"
+            curl -fsSL --retry 5 --retry-delay 5 -o "$out.tmp" "$ETCH_MIRROR/$f"
+            mv "$out.tmp" "$out"
+          done
+
+          sudo mkdir -p "$ETCH"
+          for d in "$debs"/*.deb; do
+            sudo dpkg-deb -x "$d" "$ETCH"
+          done
+          sudo mkdir -p "$ETCH"/tmp "$ETCH"/proc "$ETCH"/dev "$ETCH"/build
+          sudo chmod 1777 "$ETCH/tmp"
+
+          # The stock Makefile expects Valve's historical crosstool names; point
+          # them at the extracted GCC 3.4.6 exactly as the Dockerfile does.
+          sudo mkdir -p "$ETCH/usr/local/bin" \
+            "$ETCH/opt/crosstool/gcc-3.4.6-glibc-2.3.6/i686-unknown-linux-gnu/i686-unknown-linux-gnu/lib" \
+            "$ETCH/opt/crosstool/gcc-3.4.6-glibc-2.3.6/i686-unknown-linux-gnu/lib/gcc/i686-unknown-linux-gnu/3.4.6"
+          sudo ln -sf /usr/bin/gcc-3.4 "$ETCH/usr/local/bin/i686-unknown-linux-gnu-gcc"
+          sudo ln -sf /usr/bin/g++-3.4 "$ETCH/usr/local/bin/i686-unknown-linux-gnu-g++"
+          sudo ln -sf /usr/bin/ar "$ETCH/usr/local/bin/i686-unknown-linux-gnu-ar"
+          sudo ln -sf /usr/lib/gcc/i486-linux-gnu/3.4.6/libstdc++.a \
+            "$ETCH/opt/crosstool/gcc-3.4.6-glibc-2.3.6/i686-unknown-linux-gnu/i686-unknown-linux-gnu/lib/libstdc++.a"
+          sudo ln -sf /usr/lib/gcc/i486-linux-gnu/3.4.6/libgcc_eh.a \
+            "$ETCH/opt/crosstool/gcc-3.4.6-glibc-2.3.6/i686-unknown-linux-gnu/lib/gcc/i686-unknown-linux-gnu/3.4.6/libgcc_eh.a"
+
+          sudo mount -t proc proc "$ETCH/proc"
+          sudo mount --bind /dev "$ETCH/dev"
+          sudo mount --bind "$GITHUB_WORKSPACE" "$ETCH/build"
+
+      - name: Compile
+        run: |
+          set -eu
+          sudo env JOBS="$JOBS" EXTRA_CFLAGS="$EXTRA_CFLAGS" TARGET="$TARGET" \
+            chroot "$ETCH" /bin/bash -s <<'CHROOT'
+          set -eux
+          export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+          cd /build/src/linux_sdk
+          i686-unknown-linux-gnu-g++ --version | sed -n 1p
+
+          # Etch's coreutils has no nproc, so the job count comes from the host.
+          flags=(-j"$JOBS")
+          if [ -n "${EXTRA_CFLAGS:-}" ]; then
+            flags+=("USER_CFLAGS=-ffast-math -fomit-frame-pointer $EXTRA_CFLAGS")
+          fi
+
+          case "$TARGET" in
+            client) make "${flags[@]}" client ;;
+            trees)  make "${flags[@]}" added ;;
+            all)    make "${flags[@]}" client
+                    make "${flags[@]}" added ;;
+            *)      echo "unknown target: $TARGET" >&2; exit 1 ;;
+          esac
+          CHROOT
+
+      # Every translation unit of the client project must have produced an
+      # object: counting them catches a target that "succeeds" without building
+      # anything (the sub-makefiles need CPLUS/NAME from the umbrella target).
+      - name: Verify client_i486.so
+        if: inputs.target != 'trees'
+        run: |
+          set -eu
+          so=src/linux_sdk/client_i486.so
+          sudo chown "$(id -u):$(id -g)" "$so"
+          type=$(file -b "$so")
+          echo "$type"
+          case "$type" in
+            *"ELF 32-bit LSB shared object"*"Intel 80386"*) ;;
+            *) echo "unexpected binary type: $type" >&2; exit 1 ;;
+          esac
+          size=$(stat -c%s "$so")
+          if [ "$size" -lt 1000000 ]; then
+            echo "binary is suspiciously small: $size bytes" >&2
+            exit 1
+          fi
+
+          srcs=$(sed -n '/^CLIENT_SRCS=/,/^OBJS=/p' src/linux_sdk/Makefile.client_cstrike \
+            | grep -c '\$(SOURCE_DIR)/.*\.cpp' || true)
+          objs=$(find src/linux_sdk/obj/client_i486 -name '*.o' | wc -l)
+          echo "client sources: $srcs, objects: $objs"
+          if [ "$objs" -lt "$srcs" ]; then
+            echo "only $objs of $srcs translation units produced an object" >&2
+            exit 1
+          fi
+          echo "size: $size bytes"
+
+      - name: Report tree objects
+        if: inputs.target != 'client'
+        run: |
+          set -eu
+          for tree in vgui2 materialsystem utils launcher launcher_main appframework; do
+            dir="src/linux_sdk/obj/${tree}_i486"
+            if [ -d "$dir" ]; then
+              count=$(find "$dir" -name '*.o' | wc -l)
+            else
+              count=0
+            fi
+            echo "$tree: $count objects"
+          done
+          {
+            echo "### Imported trees (\`make added\`)"
+            echo ""
+            echo "| Tree | Objects |"
+            echo "|---|---|"
+            for tree in vgui2 materialsystem utils launcher launcher_main appframework; do
+              dir="src/linux_sdk/obj/${tree}_i486"
+              count=$(find "$dir" -name '*.o' 2>/dev/null | wc -l)
+              echo "| $tree | $count |"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Collect artifacts
+        if: inputs.target != 'trees'
+        run: |
+          set -eu
+          so=src/linux_sdk/client_i486.so
+          mkdir -p dist
+          cp "$so" dist/
+          if [ -f "${so}_map.txt" ]; then
+            cp "${so}_map.txt" dist/
+          fi
+          ( cd dist && sha256sum client_i486.so > SHA256SUMS.txt )
+          cat dist/SHA256SUMS.txt
+
+          {
+            echo "commit: $(git rev-parse HEAD)"
+            echo "ref: $GITHUB_REF"
+            echo "target: $TARGET"
+            echo "jobs: $JOBS"
+            echo "extra_cflags: ${EXTRA_CFLAGS:-none}"
+            echo "size: $(stat -c%s "$so") bytes"
+            echo "built: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          } > dist/build-info.txt
+          cat dist/build-info.txt
+
+          {
+            echo "### client_i486.so"
+            echo ""
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Commit | \`$(git rev-parse --short HEAD)\` |"
+            echo "| Size | $(stat -c%s "$so") bytes |"
+            echo "| SHA-256 | \`$(cut -d' ' -f1 dist/SHA256SUMS.txt)\` |"
+            echo "| Jobs | $JOBS |"
+            echo "| Extra flags | \`${EXTRA_CFLAGS:-none}\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload client artifacts
+        if: inputs.target != 'trees'
+        uses: actions/upload-artifact@v4
+        with:
+          name: client_i486-${{ github.sha }}-${{ github.run_attempt }}
+          path: dist/*
+          retention-days: 30
+          if-no-files-found: error

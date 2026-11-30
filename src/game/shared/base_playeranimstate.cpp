@@ -362,10 +362,10 @@ void CBasePlayerAnimState::UpdateAimSequenceLayers(
 	}
 	
 	pDest0->m_flWeight *= flWeightScale * flAimSequenceWeight;
-	pDest0->m_flWeight = clamp( pDest0->m_flWeight, 0.0f, 1.0f );
+	pDest0->m_flWeight = clamp( (float)pDest0->m_flWeight, 0.0f, 1.0f );
 
 	pDest1->m_flWeight *= flWeightScale * flAimSequenceWeight;
-	pDest1->m_flWeight = clamp( pDest1->m_flWeight, 0.0f, 1.0f );
+	pDest1->m_flWeight = clamp( (float)pDest1->m_flWeight, 0.0f, 1.0f );
 
 	pDest0->m_flCycle = pDest1->m_flCycle = flCycle;
 }
@@ -391,7 +391,7 @@ void CBasePlayerAnimState::OptimizeLayerWeights( int iFirstLayer, int nLayers )
 	if ( pLayer->IsActive() && pLayer->m_flWeight > 0.0f )
 	{
 		pLayer->m_flWeight = 1.0f - totalWeight;
-		pLayer->m_flWeight = max(pLayer->m_flWeight, 0.0f);
+		pLayer->m_flWeight = max((float)pLayer->m_flWeight, 0.0f);
 	}
 
 	// This part is just an optimization. Since we have the walk/run animations weighted on top of 

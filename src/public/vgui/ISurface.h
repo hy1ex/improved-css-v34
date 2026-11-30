@@ -18,7 +18,7 @@
 #include "bitmap/imageformat.h"
 
 #include "appframework/IAppSystem.h"
-#include "Vector2D.h"  // must be before the namespace line
+#include "vector2d.h"  // must be before the namespace line
 
 #include "IVguiMatInfo.h"
 

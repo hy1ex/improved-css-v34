@@ -10,10 +10,10 @@
 #pragma once
 #endif
 
-#include "tier1/UtlSymbol.h"
-#include "tier1/UtlVector.h"
-#include "tier1/UtlString.h"
-#include "appframework/iappsystem.h"
+#include "tier1/utlsymbol.h"
+#include "tier1/utlvector.h"
+#include "tier1/utlstring.h"
+#include "appframework/IAppSystem.h"
 
 
 //-----------------------------------------------------------------------------

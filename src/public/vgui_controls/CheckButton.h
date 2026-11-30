@@ -57,7 +57,7 @@ private:
 	CheckImage *_checkBoxImage;
 	bool m_bCheckButtonCheckable;
 	Color _selectedFgColor;
-	friend CheckImage;
+	friend class CheckImage;
 };
 
 } // namespace vgui

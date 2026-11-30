@@ -26,8 +26,8 @@
 #include "vgui_controls/PanelAnimationVar.h"
 #include "Color.h"
 #include "vstdlib/IKeyValuesSystem.h"
-#include "tier1/UtlSymbol.h"
-#include "vgui_controls/buildgroup.h"
+#include "tier1/utlsymbol.h"
+#include "vgui_controls/BuildGroup.h"
 
 // undefine windows function macros that overlap 
 #ifdef PostMessage

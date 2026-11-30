@@ -1,0 +1,13 @@
+#
+# vgui2 - the VGUI2 control library
+#   make -f Makefile.vgui2
+#
+TREE=vgui2
+TREE_INCLUDES = -I$(SOURCE_DIR) -I$(SOURCE_DIR)/public -I$(SOURCE_DIR)/public/tier0 \
+	-I$(SOURCE_DIR)/public/tier1 -I$(SOURCE_DIR)/public/vgui_controls \
+	-I$(SOURCE_DIR)/public/materialsystem -I$(SOURCE_DIR)/common \
+	-I$(SOURCE_DIR)/vgui2/include -I$(SOURCE_DIR)/vgui2/controls \
+	-I$(SOURCE_DIR)/vgui2/matsys -I$(SOURCE_DIR)/vgui2/vgui_surfacelib \
+	-I$(SOURCE_DIR)/materialsystem/include
+TREE_DEFINES = -DVGUI2_EXPORTS
+include Makefile.tree_common

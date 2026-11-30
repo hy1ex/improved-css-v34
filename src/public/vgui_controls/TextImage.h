@@ -16,7 +16,7 @@
 #include <vgui/ILocalize.h>
 #include <vgui_controls/Image.h>
 
-#include <UtlVector.h>
+#include <utlvector.h>
 
 class KeyValues;
 

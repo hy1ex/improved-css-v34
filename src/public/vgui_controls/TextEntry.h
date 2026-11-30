@@ -21,7 +21,7 @@
 #include <vgui_controls/Label.h>
 #include <vgui_controls/ListPanel.h>
 
-#include <UtlVector.h>
+#include <utlvector.h>
 
 namespace vgui
 {

@@ -23,7 +23,7 @@
 #include "IVguiMatInfo.h"
 
 #include "appframework/IAppSystem.h"
-#include "Vector2D.h"  // must be before the namespace line
+#include "vector2d.h"
 
 #ifdef CreateFont
 #undef CreateFont

@@ -12,8 +12,8 @@
 #pragma once
 #endif
 
-#include <UtlVector.h>
-#include <UtlLinkedList.h>
+#include <utlvector.h>
+#include <utllinkedlist.h>
 #include <vgui/VGUI.h>
 #include <vgui_controls/Panel.h>
 #include <vgui_controls/PHandle.h>
@@ -173,7 +173,7 @@ private:
 	// Returns the index of a new item button, reusing an existing item button if possible
 	int GetNewItemButton();
 
-	friend CItemButton;
+	friend class CItemButton;
 	void SetSelectedItem(CItemButton *item);
 	DHANDLE<CItemButton> m_hSelectedItem;
 

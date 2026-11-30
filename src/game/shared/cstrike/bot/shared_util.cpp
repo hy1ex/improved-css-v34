@@ -52,8 +52,9 @@ char * BufPrintf(char *buf, int& len, const char *fmt, ...)
 	return buf + strlen(buf);
 }
 
-#ifdef _WIN32
 //--------------------------------------------------------------------------------------------------------------
+// Same wrapper as BufPrintf, wide-character flavour. Only the CRT spelling of
+// vswprintf differs between MSVC and glibc.
 wchar_t * BufWPrintf(wchar_t *buf, int& len, const wchar_t *fmt, ...)
 {
 	if (len <= 0)
@@ -62,16 +63,18 @@ wchar_t * BufWPrintf(wchar_t *buf, int& len, const wchar_t *fmt, ...)
 	va_list argptr;
 
 	va_start(argptr, fmt);
+#if defined( _WIN32 )
 	_vsnwprintf(buf, len, fmt, argptr);
+#else
+	vswprintf(buf, len, fmt, argptr);
+#endif
 	va_end(argptr);
 
 	len -= wcslen(buf);
 	return buf + wcslen(buf);
 }
-#endif
 
 //--------------------------------------------------------------------------------------------------------------
-#ifdef _WIN32
 const wchar_t * NumAsWString( int val )
 {
 	const int BufLen = 16;
@@ -80,7 +83,6 @@ const wchar_t * NumAsWString( int val )
 	BufWPrintf( buf, len, L"%d", val );
 	return buf;
 }
-#endif
 
 //--------------------------------------------------------------------------------------------------------------
 const char * NumAsString( int val )

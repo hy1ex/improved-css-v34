@@ -1,0 +1,10 @@
+#
+# utils - the modelling/compiler utilities (Windows tools; see docs)
+#   make -f Makefile.utils
+#
+TREE=utils
+TREE_INCLUDES = -I$(SOURCE_DIR) -I$(SOURCE_DIR)/public -I$(SOURCE_DIR)/public/tier0 \
+	-I$(SOURCE_DIR)/public/tier1 -I$(SOURCE_DIR)/common -I$(SOURCE_DIR)/utils \
+	-I$(SOURCE_DIR)/materialsystem/include
+TREE_DEFINES =
+include Makefile.tree_common

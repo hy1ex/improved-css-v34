@@ -101,7 +101,7 @@ private:
 
 
 #define INSTALL_MAYA_VGUI_WINDOW( _className, _windowTypeName, _dccCommand )	\
-	static CVsVguiWindowFactory< _className > s_VsVguiWindowFactory##_className##( _windowTypeName, _dccCommand )
+	static CVsVguiWindowFactory< _className > s_VsVguiWindowFactory##_className( _windowTypeName, _dccCommand )
 
 
 #endif // VSVGUIWINDOW_H

@@ -646,6 +646,13 @@ $(COMMON_OBJ_DIR)/%.o: $(COMMON_SRC_DIR)/%.cpp | dirs
 $(GAME_SHARED_OBJ_DIR)/%.o: $(GAME_SHARED_SRC_DIR)/%.cpp | dirs
 	$(DO_CC)
 
+# game/shared/point_posecontroller.cpp is a server-only shared source: its
+# declaration and implementation are both under #if defined(GAME_DLL) (this tree
+# has no client counterpart class, see the guarded file). The pattern rule above
+# already covers it; the dependency is named explicitly so the object cannot
+# silently go stale if that pattern ever narrows.
+$(GAME_SHARED_OBJ_DIR)/point_posecontroller.o: $(GAME_SHARED_SRC_DIR)/point_posecontroller.cpp
+
 $(GAME_SHARED_CSTRIKE_OBJ_DIR)/%.o: $(GAME_SHARED_CSTRIKE_SRC_DIR)/%.cpp | dirs
 	$(DO_CC)
 

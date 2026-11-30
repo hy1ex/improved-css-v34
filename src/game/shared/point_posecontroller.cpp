@@ -8,6 +8,13 @@
 #include "cbase.h"
 #include "point_posecontroller.h"
 
+// Everything below implements the server entity declared in the header: entity
+// list lookups, think functions, datadesc/inputs (inputdata_t, variant_t) and
+// the server-class send table. A client build has no use for any of it, so the
+// translation unit is empty there rather than the file being left out of the
+// client project.
+#if defined( GAME_DLL )
+
 
 //-----------------------------------------------------------------------------
 // SERVER CLASS
@@ -15,6 +22,8 @@
 
 #include "baseanimating.h"
 #include "props.h"
+
+
 
 
 #define MAX_POSE_CYCLE_FREQUENCY 10.0f
@@ -324,3 +333,5 @@ void CPoseController::SetCurrentPose( float fCurrentPoseValue )
 		}
 	}
 }
+
+#endif // GAME_DLL

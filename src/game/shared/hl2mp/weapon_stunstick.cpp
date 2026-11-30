@@ -20,7 +20,7 @@
 	
 	#include "iviewrender_beams.h"
 	#include "beam_shared.h"
-	#include "materialsystem/IMaterial.h"
+	#include "materialsystem/imaterial.h"
 	#include "model_types.h"
 	#include "c_te_effect_dispatch.h"
 	#include "fx_quad.h"

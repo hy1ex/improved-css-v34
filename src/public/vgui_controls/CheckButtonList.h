@@ -11,7 +11,7 @@
 #endif
 
 #include <vgui_controls/EditablePanel.h>
-#include "UtlVector.h"
+#include "utlvector.h"
 
 namespace vgui
 {

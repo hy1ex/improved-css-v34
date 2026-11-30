@@ -1,0 +1,10 @@
+#
+# materialsystem - the material system (needs the DX9 SDK headers; see docs)
+#   make -f Makefile.materialsystem
+#
+TREE=materialsystem
+TREE_INCLUDES = -I$(SOURCE_DIR) -I$(SOURCE_DIR)/public -I$(SOURCE_DIR)/public/tier0 \
+	-I$(SOURCE_DIR)/public/tier1 -I$(SOURCE_DIR)/common \
+	-I$(SOURCE_DIR)/materialsystem/include
+TREE_DEFINES = -DMATERIALSYSTEM_EXPORTS
+include Makefile.tree_common

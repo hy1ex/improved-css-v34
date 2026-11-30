@@ -11,7 +11,7 @@
 #endif
 
 class CUtlBuffer;
-#include "tier1/UtlDict.h"
+#include "tier1/utldict.h"
 
 #define GAMESTATS_FILE_VERSION_OLD		001
 #define GAMESTATS_FILE_VERSION_OLD2		002

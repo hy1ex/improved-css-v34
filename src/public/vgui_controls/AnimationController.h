@@ -13,8 +13,8 @@
 #include <vgui_controls/Panel.h>
 #include <vgui_controls/PHandle.h>
 
-#include "UtlSymbol.h"
-#include "UtlVector.h"
+#include "utlsymbol.h"
+#include "utlvector.h"
 
 namespace vgui
 {

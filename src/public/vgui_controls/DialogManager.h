@@ -12,7 +12,7 @@
 #pragma once
 #endif
 
-#include <UtlLinkedList.h>
+#include <utllinkedlist.h>
 #include <KeyValues.h>
 #include <vgui_controls/PHandle.h>
 

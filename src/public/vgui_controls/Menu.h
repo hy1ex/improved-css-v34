@@ -14,8 +14,8 @@
 
 #include <vgui_controls/Panel.h>
 #include <vgui_controls/Label.h>
-#include <UtlLinkedList.h>
-#include <UtlVector.h>
+#include <utllinkedlist.h>
+#include <utlvector.h>
 
 namespace vgui
 {
@@ -85,7 +85,7 @@ class MenuSeparator;
 class Menu : public Panel
 {
 	DECLARE_CLASS_SIMPLE( Menu, Panel );
-	friend MenuItem;
+	friend class MenuItem;
 public:
 	enum MenuDirection_e
 	{
