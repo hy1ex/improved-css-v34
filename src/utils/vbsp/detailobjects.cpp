@@ -10,22 +10,22 @@
 #include "vbsp.h"
 #include "bsplib.h"
 #include "KeyValues.h"
-#include "UtlSymbol.h"
+#include"tier1/utlsymbol.h"
 #include "utlvector.h"
 #include <io.h>
 #include "bspfile.h"
 #include "utilmatlib.h"
 #include "gamebspfile.h"
-#include "VMatrix.h"
+#include"vmatrix.h"
 #include "materialpatch.h"
 #include "pacifier.h"
 #include "vstdlib/random.h"
 #include "builddisp.h"
 #include "disp_vbsp.h"
-#include "UtlBuffer.h"
-#include "CollisionUtils.h"
+#include"tier1/utlbuffer.h"
+#include"collisionutils.h"
 #include <float.h>
-#include "UtlLinkedList.h"
+#include"tier1/utllinkedlist.h"
 
 
 //-----------------------------------------------------------------------------

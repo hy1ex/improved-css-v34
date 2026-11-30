@@ -5,14 +5,14 @@
 // $NoKeywords: $
 //=============================================================================//
 
-#include "ChunkFile.h"
+#include "chunkfile.h"
 #include "vbsp.h"
 #include "map_shared.h"
 #include "disp_vbsp.h"
 #include "vstdlib/strtools.h"
 #include "builddisp.h"
 #include "vstdlib/ICommandLine.h"
-#include "keyvalues.h"
+#include"tier1/KeyValues.h"
 #include "materialsub.h"
 
 // undefine to make plane finding use linear sort

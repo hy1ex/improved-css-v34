@@ -143,7 +143,7 @@ struct RayTracingSingleResult
 struct RayTracingResult
 {
 	FourVectors surface_normal;								// surface normal at intersection
-	__declspec(align(16)) int32 HitIds[4];					// -1=no hit. otherwise, triangle index
+	ALIGN16 int32 HitIds[4];					// -1=no hit. otherwise, triangle index
 	__m128 HitDistance;										// distance to intersection
 };
 

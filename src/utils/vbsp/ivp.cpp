@@ -16,9 +16,9 @@
 #include "phyfile.h"
 #include <float.h>
 #include "KeyValues.h"
-#include "UtlBuffer.h"
-#include "UtlSymbol.h"
-#include "UtlRBTree.h"
+#include"tier1/utlbuffer.h"
+#include"tier1/utlsymbol.h"
+#include"tier1/utlrbtree.h"
 #include "ivp.h"
 #include "disp_ivp.h"
 #include "materialpatch.h"

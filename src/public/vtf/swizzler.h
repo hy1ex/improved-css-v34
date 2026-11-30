@@ -92,9 +92,7 @@
  ****************************************************************************/
 #pragma once
 
-#ifndef DWORD
-typedef unsigned long DWORD;
-#endif
+#include "tier0/platform.h"	// DWORD
 
 typedef DWORD SWIZNUM;
 

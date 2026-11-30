@@ -121,6 +121,14 @@ public:
 protected:
 	// These methods are meant to be called by derived classes of CAppSystemGroup
 
+	// Load/connect/init and shutdown/disconnect/unload all systems.
+	// Startup and Shutdown are virtual so a derived class can run the stages
+	// itself; OnStartup and OnShutdown always run them in order.
+	virtual int Startup();
+	virtual void Shutdown();
+	virtual int OnStartup();
+	virtual void OnShutdown();
+
 	// Methods to load + unload DLLs
 	AppModule_t LoadModule( const char *pDLLName );
 	AppModule_t LoadModule( CreateInterfaceFn factory );
@@ -185,10 +193,19 @@ public:
 	// Used by CSteamApplication to set up necessary pointers if we can't do it in the constructor
 	void Setup( IFileSystem *pFileSystem, CAppSystemGroup *pParentAppSystem );
 
+	// Sets up the search paths from the game info path
+	bool SetupSearchPaths( const char *pStartingDir, bool bOnlyUseStartingDir, bool bIsTool );
+
+	// Returns the game info path
+	const char *GetGameInfoPath() const;
+
 private:
 	virtual CSysModule *LoadModuleDLL( const char *pDLLName );
 
+	friend class CSteamApplication;
+
 	IFileSystem *m_pFileSystem;
+	char m_pGameInfoPath[MAX_PATH];
 };
 
 

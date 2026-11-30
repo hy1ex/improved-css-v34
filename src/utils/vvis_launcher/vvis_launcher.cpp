@@ -11,7 +11,7 @@
 #include "stdafx.h"
 #include <direct.h>
 #include "vstdlib/strtools.h"
-#include "vstdlib/icommandline.h"
+#include "vstdlib/ICommandLine.h"
 #include "ilaunchabledll.h"
 
 

@@ -27,6 +27,11 @@ BASE_CFLAGS ?= -fpermissive -D_LINUX -DNDEBUG -Dstricmp=strcasecmp -D_stricmp=st
 USER_CFLAGS ?=
 DEPFLAGS ?= -MMD -MP
 
+# TREE_FORCE_INCLUDE names a header every source of the tree is compiled with,
+# like a precompiled header. The tools use it for the Win32 CRT layer.
+TREE_FORCE_INCLUDE ?=
+TREE_FORCE_FLAGS = $(if $(strip $(TREE_FORCE_INCLUDE)),-include $(TREE_FORCE_INCLUDE))
+
 CFLAGS = $(USER_CFLAGS) $(ARCH_CFLAGS) $(BASE_CFLAGS) -pipe
 
 # TREE_EXCLUDES lists subdirectories whose sources cannot be built on Linux
@@ -43,11 +48,11 @@ all: $(TREE_OBJS)
 
 $(OBJ_ROOT)/%.o: $(SOURCE_DIR)/$(TREE)/%.cpp
 	@mkdir -p $(dir $@)
-	$(CPLUS) -w $(TREE_INCLUDES) $(TREE_DEFINES) $(CFLAGS) $(DEPFLAGS) -o $@ -c $<
+	$(CPLUS) -w $(TREE_INCLUDES) $(TREE_DEFINES) $(TREE_FORCE_FLAGS) $(CFLAGS) $(DEPFLAGS) -o $@ -c $<
 
 $(OBJ_ROOT)/%.o: $(SOURCE_DIR)/$(TREE)/%.c
 	@mkdir -p $(dir $@)
-	$(CPLUS) -w $(TREE_INCLUDES) $(TREE_DEFINES) $(CFLAGS) $(DEPFLAGS) -o $@ -c $<
+	$(CPLUS) -w $(TREE_INCLUDES) $(TREE_DEFINES) $(TREE_FORCE_FLAGS) $(CFLAGS) $(DEPFLAGS) -o $@ -c $<
 
 clean:
 	rm -rf $(OBJ_ROOT)

@@ -181,6 +181,9 @@ void ReportStartupFailure( int nErrorStage, int nSysIndex )
 	Warning( "System (%s) failed during stage %s\n", pszSystemName, pszStageDesc );
 }
 
+#if 0
+// This free function refers to CAppSystemGroup members, so it cannot compile
+// outside the class; the member AddSystem() above is the one that is used.
 IAppSystem* AddSystem(AppModule_t pAppSystem, const char* pInterfaceName)
 {
 	if ( !pAppSystem )
@@ -192,6 +195,7 @@ IAppSystem* AddSystem(AppModule_t pAppSystem, const char* pInterfaceName)
 	MEM_ALLOC_CREDIT();
 	m_SystemDict.Insert( pInterfaceName, sysIndex );
 }
+#endif
 
 void CAppSystemGroup::RemoveAllSystems()
 {

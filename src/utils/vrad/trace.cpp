@@ -14,7 +14,7 @@
 
 #include "vrad.h"
 #include "trace.h"
-#include "Cmodel.h"
+#include"cmodel.h"
 
 //=============================================================================
 
@@ -245,7 +245,7 @@ int TestLine (const Vector& start, const Vector& stop, int node, int iThread,
 		RayTracingResult rt_result;
 		g_RtEnv.Trace4Rays(myrays, Four_Zeros, len, &rt_result, static_prop_index_to_ignore );
 		if ( (rt_result.HitIds[0] != -1) &&
-			 (rt_result.HitDistance.m128_f32[0] < len.m128_f32[0] ) )
+			 ( ( (float*)&rt_result.HitDistance )[0] < ( (float*)&len )[0] ) )
 		{
 			return CONTENTS_SOLID;
 		}
@@ -605,7 +605,7 @@ texinfo_t *TestLine_Surface( int node, const Vector& start, const Vector& stop, 
 	RayTracingResult rt_result;
 	g_RtEnv.Trace4Rays(myrays, Four_Zeros, len, &rt_result, static_prop_index_to_ignore );
 	if ( (rt_result.HitIds[0] != -1) &&
-		 (rt_result.HitDistance.m128_f32[0] < len.m128_f32[0] ) )
+		 ( ( (float*)&rt_result.HitDistance )[0] < ( (float*)&len )[0] ) )
 		return 0;
 
 	// Now clip the ray to the displacement surfaces

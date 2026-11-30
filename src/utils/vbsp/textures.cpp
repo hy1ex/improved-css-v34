@@ -13,7 +13,7 @@
 #include <malloc.h>
 #include "vstdlib/strtools.h"
 #include "materialpatch.h"
-#include "keyvalues.h"
+#include"tier1/KeyValues.h"
 
 void LoadSurfaceProperties( void );
 

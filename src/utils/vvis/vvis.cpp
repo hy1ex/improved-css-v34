@@ -16,7 +16,7 @@
 #include "mpivis.h"
 #include "vstdlib/strtools.h"
 #include "collisionutils.h"
-#include "vstdlib/icommandline.h"
+#include "vstdlib/ICommandLine.h"
 #include "vmpi_tools_shared.h"
 #include "ilaunchabledll.h"
 #include "tools_minidump.h"

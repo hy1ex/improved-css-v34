@@ -67,6 +67,8 @@ int AppMain( int argc, char **argv, CAppSystemGroup *pAppSystemGroup );
 class CSteamApplication : public CAppSystemGroup
 {
 public:
+	typedef CAppSystemGroup BaseClass;
+
 	CSteamApplication( CSteamAppSystemGroup *pAppSystemGroup );
 
 	// Implementation of IAppSystemGroup
@@ -75,6 +77,10 @@ public:
 	virtual int Main( );
 	virtual void PostShutdown();
 	virtual void Destroy();
+
+	// Startup/Shutdown run the child group's stages around our own
+	virtual int Startup();
+	virtual void Shutdown();
 
 protected:
 	IFileSystem *m_pFileSystem;

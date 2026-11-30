@@ -13,11 +13,11 @@
 #endif
 
 #include "vrad.h"
-#include "Bsplib.h"
-#include "GameBSPFile.h"
-#include "UtlBuffer.h"
+#include"common/bsplib.h"
+#include"gamebspfile.h"
+#include"tier1/utlbuffer.h"
 #include "utlvector.h"
-#include "CModel.h"
+#include"cmodel.h"
 #include "studio.h"
 #include "pacifier.h"
 #include "vraddetailprops.h"

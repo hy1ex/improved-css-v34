@@ -11,7 +11,7 @@
 #include "utilmatlib.h"
 #include "disp_vbsp.h"
 #include "writebsp.h"
-#include "vstdlib/icommandline.h"
+#include "vstdlib/ICommandLine.h"
 #include "materialsystem/imaterialsystem.h"
 #include "map.h"
 #include "tools_minidump.h"

@@ -3,11 +3,19 @@
 #   make -f Makefile.utils
 #
 # The tools' shared headers (cmdlib.h, polylib.h, scriplib.h, qfiles.h, ...)
-# live in utils/common, next to their sources.
+# live in utils/common, next to their sources; the VMPI headers used by vvis
+# and vrad live in utils/vmpi.
 TREE=utils
 TREE_INCLUDES = -I$(SOURCE_DIR) -I$(SOURCE_DIR)/public -I$(SOURCE_DIR)/public/tier0 \
 	-I$(SOURCE_DIR)/public/tier1 -I$(SOURCE_DIR)/public/vgui_controls \
 	-I$(SOURCE_DIR)/common -I$(SOURCE_DIR)/utils -I$(SOURCE_DIR)/utils/common \
-	-I$(SOURCE_DIR)/materialsystem/include
+	-I$(SOURCE_DIR)/utils/vmpi -I$(SOURCE_DIR)/materialsystem/include \
+	-I$(SOURCE_DIR)/linux_sdk/win32crt
 TREE_DEFINES =
+
+# MSVC's CRT is available to every translation unit; the tools rely on that
+# for _strlwr, itoa and the rest of the Win32 names. Compile every source of
+# this tree with the compatibility layer so those names resolve.
+TREE_FORCE_INCLUDE = win32crt.h
+
 include Makefile.tree_common

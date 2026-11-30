@@ -11,16 +11,16 @@
 #include "utlvector.h"
 #include "bspfile.h"
 #include "gamebspfile.h"
-#include "VPhysics_Interface.h"
-#include "Studio.h"
-#include "UtlBuffer.h"
-#include "CollisionUtils.h"
+#include"vphysics_interface.h"
+#include "studio.h"
+#include"tier1/utlbuffer.h"
+#include"collisionutils.h"
 #include <float.h>
-#include "CModel.h"
-#include "PhysDll.h"
-#include "UtlSymbol.h"
+#include"cmodel.h"
+#include"common/physdll.h"
+#include"tier1/utlsymbol.h"
 #include "vstdlib/strtools.h"
-#include "keyvalues.h"
+#include"tier1/KeyValues.h"
 
 static void SetCurrentModel( studiohdr_t *pStudioHdr );
 static void FreeCurrentModelVertexes();
