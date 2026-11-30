@@ -40,15 +40,11 @@
 #ifndef WIN32CRT_TYPES
 #define WIN32CRT_TYPES
 
-// Individual guards: tier1/interface.h already has its own HMODULE, and
-// tier0/platform.h its own DWORD, MAX_PATH and friends.
-typedef unsigned char BYTE;
-typedef unsigned short WORD;
+// tier0/platform.h (included above) already has BYTE, WORD, DWORD, BOOL,
+// ULONG, HINSTANCE and MAX_PATH, so only the names it lacks are declared.
 typedef unsigned int UINT;
 typedef long LONG;
-typedef unsigned long ULONG;
 typedef unsigned long DWORD_PTR;
-typedef int BOOL;
 typedef char *LPSTR;
 typedef const char *LPCSTR;
 typedef void *LPVOID;
@@ -59,7 +55,6 @@ typedef void *HANDLE;
 typedef void *HMODULE;
 #endif
 typedef void *HWND;
-typedef void *HINSTANCE;
 typedef HANDLE HGDIOBJ;
 typedef HANDLE HBITMAP;
 typedef unsigned char TCHAR;
