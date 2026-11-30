@@ -5,6 +5,13 @@
 TREE=materialsystem
 TREE_INCLUDES = -I$(SOURCE_DIR) -I$(SOURCE_DIR)/public -I$(SOURCE_DIR)/public/tier0 \
 	-I$(SOURCE_DIR)/public/tier1 -I$(SOURCE_DIR)/common \
+	-I$(SOURCE_DIR)/materialsystem -I$(SOURCE_DIR)/materialsystem/shaderlib \
 	-I$(SOURCE_DIR)/materialsystem/include
+
+# stdshaders is the DX9/DX8 shader compiler: it includes d3d9.h and the D3DX
+# headers and produces .vcs blobs through the Direct3D shader compiler, so it
+# has no Linux build. shaderlib (the shader interface the engine loads as a DLL)
+# is built.
+TREE_EXCLUDES = stdshaders
 TREE_DEFINES = -DMATERIALSYSTEM_EXPORTS
 include Makefile.tree_common

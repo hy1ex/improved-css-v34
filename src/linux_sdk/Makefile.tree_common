@@ -29,7 +29,12 @@ DEPFLAGS ?= -MMD -MP
 
 CFLAGS = $(USER_CFLAGS) $(ARCH_CFLAGS) $(BASE_CFLAGS) -pipe
 
+# TREE_EXCLUDES lists subdirectories whose sources cannot be built on Linux
+# (a tree makefile documents why). They are left out of TREE_SRCS only.
 TREE_SRCS := $(shell cd $(SOURCE_DIR)/$(TREE) && { find . -name '*.cpp'; find . -name '*.c'; } | sed 's|^\./||' | sort)
+ifneq ($(strip $(TREE_EXCLUDES)),)
+TREE_SRCS := $(filter-out $(foreach d,$(TREE_EXCLUDES),$(d)/%),$(TREE_SRCS))
+endif
 TREE_OBJS := $(patsubst %.cpp,$(OBJ_ROOT)/%.o,$(TREE_SRCS))
 
 .PHONY: all clean

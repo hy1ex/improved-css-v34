@@ -6,6 +6,11 @@
 //
 //===========================================================================//
 
+#if defined( _WIN32 )
+// Linux: the launcher is a Win32 executable (registry, console and
+// CreateProcess APIs); there is no Linux build of it, so the body is
+// compiled only on Windows.
+
 #define _CRT_NO_VA_START_VALIDATION
 #if defined( _WIN32 ) && !defined( _X360 )
 #include <windows.h>
@@ -1269,3 +1274,5 @@ extern "C" __declspec(dllexport) int LauncherMain(HINSTANCE hInstance, HINSTANCE
 
 	return 0;
 }
+
+#endif // _WIN32

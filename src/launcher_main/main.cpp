@@ -20,6 +20,11 @@
 #include "xbox\xbox_launch.h"
 #endif
 
+#if defined( _WIN32 )
+// Linux: the launcher is a Win32 executable (registry, console and
+// CreateProcess APIs); there is no Linux build of it, so the body is
+// compiled only on Windows.
+
 typedef int (*LauncherMain_t)( HINSTANCE hInstance, HINSTANCE hPrevInstance, 
 							  LPSTR lpCmdLine, int nCmdShow );
 
@@ -113,4 +118,4 @@ int APIENTRY WinMain( HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdL
 }
 #endif
 
-
+#endif // _WIN32
