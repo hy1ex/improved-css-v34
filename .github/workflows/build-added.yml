@@ -211,8 +211,10 @@ jobs:
             exit 1
           fi
 
+          # Drop the closing OBJS= line: its patsubst pattern also matches the
+          # "$(SOURCE_DIR)/...cpp" grep and would count one source too many.
           srcs=$(sed -n '/^CLIENT_SRCS=/,/^OBJS=/p' src/linux_sdk/Makefile.client_cstrike \
-            | grep -c '\$(SOURCE_DIR)/.*\.cpp' || true)
+            | sed '/^OBJS=/d' | grep -c '\$(SOURCE_DIR)/[^%]*\.cpp' || true)
           objs=$(find src/linux_sdk/obj/client_i486 -name '*.o' | wc -l)
           echo "client sources: $srcs, objects: $objs"
           if [ "$objs" -lt "$srcs" ]; then
