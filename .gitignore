@@ -20,6 +20,9 @@ server_i486.so_map.txt
 client_i486.so
 client_i486.so_map.txt
 
+# written by the "Build added sources" workflow
+src/linux_sdk/added-build.rc
+
 server_srv.so
 server_srv.so.dbg
 

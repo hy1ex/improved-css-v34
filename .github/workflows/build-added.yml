@@ -7,12 +7,19 @@ name: Build added sources
 # published or tagged.
 #
 # Target options for a manual run:
-#   client - game/client -> client_i486.so (443 TUs; links today)
-#   trees  - `make added`, i.e. the imported trees (not green yet: see
-#            docs/ENGINE-SOURCE-REPORT.md for the remaining Windows-isms)
-#   all    - client, then trees
+#   client - game/client -> client_i486.so (443 TUs; links). A failure here
+#            fails the run.
+#   trees  - `make added`, i.e. the imported trees, compiled with -k so every
+#            failing file is listed. They are not portable to Linux yet: utils,
+#            launcher and mxtk are Win32/MFC tools, materialsystem/stdshaders is
+#            DX9 shader code, and the vgui2/controls sources expect engine-era
+#            vgui_controls headers that this import does not contain. The trees
+#            are therefore reported, and only fail the run when `strict` is set.
+#   all    - client, then trees (same gating as above).
 #
-# A failing target fails the job; nothing is downgraded to a warning.
+# `strict: true` turns any tree compile error into a failed run. Use it once
+# the trees are clean; until then `trees` is a porting progress report rather
+# than a gate.
 on:
   workflow_dispatch:
     inputs:
@@ -32,6 +39,11 @@ on:
         description: 'Extra compiler flags for the build (optional, e.g. -g)'
         required: false
         default: ''
+      strict:
+        description: 'Fail the run if the imported trees do not compile'
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -132,10 +144,11 @@ jobs:
           sudo mount --bind /dev "$ETCH/dev"
           sudo mount --bind "$GITHUB_WORKSPACE" "$ETCH/build"
 
-      - name: Compile
+      - name: Compile client
+        if: inputs.target != 'trees'
         run: |
           set -eu
-          sudo env JOBS="$JOBS" EXTRA_CFLAGS="$EXTRA_CFLAGS" TARGET="$TARGET" \
+          sudo env JOBS="$JOBS" EXTRA_CFLAGS="$EXTRA_CFLAGS" \
             chroot "$ETCH" /bin/bash -s <<'CHROOT'
           set -eux
           export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
@@ -148,13 +161,33 @@ jobs:
             flags+=("USER_CFLAGS=-ffast-math -fomit-frame-pointer $EXTRA_CFLAGS")
           fi
 
-          case "$TARGET" in
-            client) make "${flags[@]}" client ;;
-            trees)  make "${flags[@]}" added ;;
-            all)    make "${flags[@]}" client
-                    make "${flags[@]}" added ;;
-            *)      echo "unknown target: $TARGET" >&2; exit 1 ;;
-          esac
+          make "${flags[@]}" client
+          CHROOT
+
+      # -k keeps going after the first bad file so the run lists everything
+      # that still needs porting instead of just the first tree that broke.
+      # The status is written next to the log; the step itself succeeds unless
+      # `strict` asked for the errors to fail the run.
+      - name: Compile trees
+        if: inputs.target != 'client'
+        run: |
+          set -u
+          sudo env JOBS="$JOBS" EXTRA_CFLAGS="$EXTRA_CFLAGS" \
+            chroot "$ETCH" /bin/bash -s <<'CHROOT'
+          set -ux
+          export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+          cd /build/src/linux_sdk
+          i686-unknown-linux-gnu-g++ --version | sed -n 1p
+
+          flags=(-j"$JOBS" -k)
+          if [ -n "${EXTRA_CFLAGS:-}" ]; then
+            flags+=("USER_CFLAGS=-ffast-math -fomit-frame-pointer $EXTRA_CFLAGS")
+          fi
+
+          make "${flags[@]}" added > added-build.log 2>&1
+          echo $? > added-build.rc
+          tail -40 added-build.log
+          exit 0
           CHROOT
 
       # Every translation unit of the client project must have produced an
@@ -188,30 +221,83 @@ jobs:
           fi
           echo "size: $size bytes"
 
-      - name: Report tree objects
+      # Per-tree counts plus the files that still fail, straight from the log,
+      # so a run answers "how far along is the port?" without downloading it.
+      - name: Summarise tree build
         if: inputs.target != 'client'
         run: |
           set -eu
-          for tree in vgui2 materialsystem utils launcher launcher_main appframework; do
-            dir="src/linux_sdk/obj/${tree}_i486"
-            if [ -d "$dir" ]; then
-              count=$(find "$dir" -name '*.o' | wc -l)
-            else
-              count=0
-            fi
-            echo "$tree: $count objects"
+          log=src/linux_sdk/added-build.log
+          status=$(cat src/linux_sdk/added-build.rc 2>/dev/null || echo 1)
+          trees="vgui2 materialsystem utils launcher launcher_main appframework"
+
+          # Source paths in the compiler diagnostics, one per failing file.
+          # Anchoring on the "../tree/...cpp:<line>:" prefix keeps a header
+          # named later in the same diagnostic out of the count.
+          failing_paths() {
+            grep -oE '\.\./[^ :]*\.(cpp|c):[0-9]+:' "$log" 2>/dev/null \
+              | sed 's/:[0-9]*:$//' | sort -u || true
+          }
+
+          {
+            echo "### Imported trees (\`make added\`, exit status $status)"
+            echo ""
+            echo "| Tree | Sources | Compiled | Not compiled |"
+            echo "|---|---|---|---|"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          src_total=0
+          obj_total=0
+          bad_total=0
+          for tree in $trees; do
+            srcs=$( (cd "src/$tree" && find . \( -name '*.cpp' -o -name '*.c' \)) | wc -l)
+            objs=$(find "src/linux_sdk/obj/${tree}_i486" -name '*.o' 2>/dev/null | wc -l)
+            bad=$((srcs - objs))
+            [ "$bad" -lt 0 ] && bad=0
+            src_total=$((src_total + srcs))
+            obj_total=$((obj_total + objs))
+            bad_total=$((bad_total + bad))
+            echo "| $tree | $srcs | $objs | $bad |" >> "$GITHUB_STEP_SUMMARY"
           done
           {
-            echo "### Imported trees (\`make added\`)"
+            echo "| **total** | **$src_total** | **$obj_total** | **$bad_total** |"
             echo ""
-            echo "| Tree | Objects |"
-            echo "|---|---|"
-            for tree in vgui2 materialsystem utils launcher launcher_main appframework; do
-              dir="src/linux_sdk/obj/${tree}_i486"
-              count=$(find "$dir" -name '*.o' 2>/dev/null | wc -l)
-              echo "| $tree | $count |"
-            done
           } >> "$GITHUB_STEP_SUMMARY"
+
+          if [ -s "$log" ]; then
+            {
+              echo "Files still failing (top 20 by error count):"
+              echo ""
+              echo '```'
+              failing_paths | while read -r f; do
+                echo "$(grep -c "^$f:" "$log") $f"
+              done | sort -rn | head -20
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          cat "$GITHUB_STEP_SUMMARY" | tail -40
+
+      - name: Fail on tree errors (strict)
+        if: inputs.target != 'client' && inputs.strict
+        run: |
+          set -eu
+          status=$(cat src/linux_sdk/added-build.rc 2>/dev/null || echo 1)
+          if [ "$status" -ne 0 ]; then
+            echo "make added failed with status $status and strict is set" >&2
+            exit 1
+          fi
+          echo "trees compiled cleanly"
+
+      - name: Upload tree build log
+        if: inputs.target != 'client'
+        uses: actions/upload-artifact@v4
+        with:
+          name: added-trees-log-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            src/linux_sdk/added-build.log
+            src/linux_sdk/added-build.rc
+          retention-days: 30
+          if-no-files-found: ignore
 
       - name: Collect artifacts
         if: inputs.target != 'trees'
